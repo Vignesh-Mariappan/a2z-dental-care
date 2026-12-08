@@ -16,6 +16,15 @@ const AUTO_MS = 5500;
 
 const rs = reviewsSection;
 
+/** "Akhil Jacob John" → "AJ"; "Sugashree" → "S". */
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join("");
+
 export default function ReviewsCarousel() {
   const reduced = usePrefersReducedMotion();
   const trackRef = useRef<HTMLUListElement>(null);
@@ -131,28 +140,52 @@ export default function ReviewsCarousel() {
                 role="group"
                 aria-roledescription={rs.slideRoleDescription}
                 aria-label={`${i + 1} ${rs.slideOf} ${total}`}
-                className="flex h-full flex-col rounded-3xl p-6 glass"
+                className="group/review relative flex h-full flex-col overflow-hidden rounded-4xl p-6 glass transition-transform duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1 sm:p-7"
               >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-xs font-bold text-brand-blue-700">
-                    <Star className="size-3.5 fill-current" aria-hidden="true" />
-                    {reviewsSection.googleBadge}
-                  </p>
-                  {r.rating !== null && (
-                    <p className="text-sm font-semibold text-ink">
-                      <span className="sr-only">{rs.ratedLabel} </span>
-                      {r.rating}/5
+                {/* Brand hairline on top: ties the cards to the scoreboard and frames */}
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-6 top-0 h-px bg-[image:var(--gradient-brand)] opacity-70"
+                />
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="grid size-12 shrink-0 place-items-center rounded-full bg-[conic-gradient(from_200deg,#2e7dbe,#5db6e8,#00c2cb,#5cc27a,#2e7dbe)] p-[2px]"
+                  >
+                    <span className="grid size-full place-items-center rounded-full bg-white">
+                      <span className="text-gradient-brand font-display text-base font-bold">
+                        {initials(r.author)}
+                      </span>
+                    </span>
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="truncate font-display text-lg font-bold text-ink">{r.author}</h3>
+                    <p className="inline-flex items-center gap-1 text-xs font-semibold text-brand-blue-700">
+                      <Star className="size-3.5 fill-current text-[#f2b636]" aria-hidden="true" />
+                      {reviewsSection.googleBadge}
+                      {r.rating !== null && (
+                        <span>
+                          {" "}
+                          · <span className="sr-only">{rs.ratedLabel} </span>
+                          {r.rating}/5
+                        </span>
+                      )}
                     </p>
-                  )}
+                  </div>
                 </div>
-                <h3 className="mt-4 font-display text-lg font-bold text-ink">{r.author}</h3>
                 {r.text ? (
-                  <blockquote className="mt-3 text-slate-text">{r.text}</blockquote>
+                  <blockquote className="mt-5 text-base leading-relaxed text-slate-text">
+                    {r.text}
+                  </blockquote>
                 ) : (
-                  <p className="mt-3 text-slate-text">
-                    <span className="sr-only">{rs.highlightsLabel}: </span>
-                    {r.gist}
-                  </p>
+                  <div className="mt-5">
+                    <p className="font-display text-[0.6875rem] font-semibold tracking-[0.16em] text-teal-ink uppercase">
+                      {rs.gistLabel}
+                    </p>
+                    <p className="mt-2 font-display text-lg leading-snug font-semibold text-pretty text-ink">
+                      {r.gist}
+                    </p>
+                  </div>
                 )}
                 {link && !r.text && (
                   <a

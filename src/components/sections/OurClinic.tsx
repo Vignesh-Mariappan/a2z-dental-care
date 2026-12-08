@@ -23,18 +23,19 @@ export default async function OurClinic() {
 
         {!showGallery && (
           <div>
-            <div className="noise relative overflow-hidden rounded-[2rem] p-6 glass sm:p-10">
-              <div className="absolute inset-0 -z-10 bg-aurora opacity-60" aria-hidden="true" />
-              {/* eslint-disable-next-line @next/next/no-img-element -- SVG illustration */}
-              <img
-                src={ourClinic.illustration}
-                alt={ourClinic.illustrationAlt}
-                width={640}
-                height={480}
-                loading="lazy"
-                decoding="async"
-                className="mx-auto h-auto w-full max-w-lg"
-              />
+            <div className="art-frame rounded-[2rem] p-2.5">
+              <div className="rounded-[1.5rem] p-6 art-tile sm:p-10">
+                {/* eslint-disable-next-line @next/next/no-img-element -- SVG illustration */}
+                <img
+                  src={ourClinic.illustration}
+                  alt={ourClinic.illustrationAlt}
+                  width={640}
+                  height={480}
+                  loading="lazy"
+                  decoding="async"
+                  className="mx-auto h-auto w-full max-w-lg"
+                />
+              </div>
             </div>
           </div>
         )}
