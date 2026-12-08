@@ -76,7 +76,7 @@ PASS = verified in this run · FAIL = open defect · N/V = not verifiable in thi
 | No AggregateRating / Review markup | PASS | Asserted in `src/lib/seo.test.ts` and checked in the built HTML |
 | Every animation respects reduced motion | PASS | Under `prefers-reduced-motion: reduce` at 360 and 1280: Lenis is not started, no 3D canvas is created, the intro is marked done, the preloader is hidden, and no text, link or button is left below 0.5 effective opacity after a full scroll |
 | Content visible before JS | PASS | No inline `opacity:0` or `visibility:hidden` in `out/index.html` |
-| No AI or stock imagery presented as the clinic, doctors or results | PASS, with D11 | Photos are lifestyle only, with honest alt text. However, four photos and the desktop hero still show the image generator's sparkle watermark (D11) |
+| No AI or stock imagery presented as the clinic, doctors or results | PASS | Photos are lifestyle only, with honest alt text. D11 is fixed: at HEAD `81a5b94` only `hero-image`, `hero-image-mobile` and `about-care` remain, and their bottom-right corners are clean (checked on the largest outputs of each) |
 | Fully static, no backend | PASS | |
 
 ### SEO (PROMPT.md › SEO)
