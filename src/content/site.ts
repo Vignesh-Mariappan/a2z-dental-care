@@ -107,6 +107,15 @@ export interface TimeSlot {
  * Clinic: NAP. Keep character-for-character identical everywhere.
  * ──────────────────────────────────────────────────────────────────────────── */
 
+/**
+ * Prefilled text for every generic WhatsApp CTA (Hero, Contact, Booking, floating bar).
+ * wa.me puts it in the chat input; the visitor only presses send.
+ * The booking form sends its own structured message instead (see `src/lib/whatsapp.ts`).
+ */
+const whatsappNumber = "918939596662";
+const whatsappPrefill = "Thanks for choosing A2Z Dental Care, how we can assist you?";
+const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappPrefill)}`;
+
 export const clinic = {
   name: "A2Z Dental Care",
   legalName: "A2Z Dental Care",
@@ -141,8 +150,10 @@ export const clinic = {
   },
   whatsapp: {
     display: "+91 89395 96662",
-    number: "918939596662",
-    url: "https://wa.me/918939596662",
+    number: whatsappNumber,
+    /** Generic CTA link, with `prefill` already in the chat input. */
+    prefill: whatsappPrefill,
+    url: whatsappUrl,
   },
   email: {
     address: "a2zdentalcaree@gmail.com",
@@ -343,7 +354,7 @@ export const hero = {
   subline: "Exceptional Dentistry. Extraordinary Smiles.",
   body: "Expert specialists, gentle care and budget-friendly prices. Consultation from ₹300.",
   primaryCta: { label: "Book Appointment", href: `#${sectionIds.booking}` },
-  secondaryCta: { label: "WhatsApp Us", href: "https://wa.me/918939596662" },
+  secondaryCta: { label: "WhatsApp Us", href: whatsappUrl },
   /** Rating badges (directly under CTAs). Values come from `trust`. */
   badges: {
     google: {
@@ -910,7 +921,7 @@ export const footer = {
 } as const;
 
 export const floatingActions = {
-  whatsapp: { label: "WhatsApp us", href: "https://wa.me/918939596662" },
+  whatsapp: { label: "WhatsApp us", href: whatsappUrl },
   call: { label: "Call now", href: "tel:+918939596662" },
   book: { label: "Book", href: `#${sectionIds.booking}` },
   groupLabel: "Quick contact",

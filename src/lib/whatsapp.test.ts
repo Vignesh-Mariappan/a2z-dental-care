@@ -9,6 +9,7 @@ import {
   normalizeIndianPhone,
   type BookingRequest,
 } from "./whatsapp";
+import { clinic, floatingActions, hero } from "@/content/site";
 
 const req: BookingRequest = {
   name: " Asha ",
@@ -86,4 +87,16 @@ test("normalizeIndianPhone rejects invalid numbers", () => {
 
 test("formatIndianPhone", () => {
   assert.equal(formatIndianPhone("9876543210"), "+91 98765 43210");
+});
+
+test("every generic WhatsApp CTA opens the chat with the prefilled greeting", () => {
+  const expected = buildWhatsAppUrl(clinic.whatsapp.prefill);
+  assert.equal(
+    clinic.whatsapp.prefill,
+    "Thanks for choosing A2Z Dental Care, how we can assist you?",
+  );
+  for (const href of [clinic.whatsapp.url, hero.secondaryCta.href, floatingActions.whatsapp.href]) {
+    assert.equal(href, expected);
+    assert.equal(new URL(href).searchParams.get("text"), clinic.whatsapp.prefill);
+  }
 });
