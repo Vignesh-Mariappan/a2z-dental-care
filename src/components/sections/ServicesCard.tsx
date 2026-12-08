@@ -1,12 +1,10 @@
 "use client";
 /**
  * One treatment card (owner: sections-a). The whole card is the hit area of its "Learn more"
- * button (stretched ::after), which opens the dialog. Illustration is a brand SVG; the three
- * lifestyle photos (Kids Dentistry / Implants / Invisalign) appear as small accent tiles.
+ * button (stretched ::after), which opens the dialog. Each treatment uses a brand SVG illustration.
  */
 import { ArrowRightIcon } from "lucide-react";
 import { servicesSection, type Service } from "@/content/site";
-import { ResponsiveImage } from "@/components/media/ResponsiveImage";
 
 export interface ServicesCardProps {
   service: Service;
@@ -34,17 +32,6 @@ export function ServicesCard({ service, index, onOpen, onIntent }: ServicesCardP
           decoding="async"
           className="h-full w-full object-contain p-3 transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover/card:scale-105"
         />
-        {service.accentPhoto && (
-          <div className="absolute top-3 right-3 size-20 overflow-hidden rounded-2xl shadow-lg ring-[3px] ring-white">
-            <ResponsiveImage
-              name={service.accentPhoto.name}
-              alt={service.accentPhoto.alt}
-              sizes="96px"
-              className="h-full"
-              style={{ aspectRatio: "auto" }}
-            />
-          </div>
-        )}
       </div>
       <div className="flex flex-1 flex-col p-6 pt-3">
         <span

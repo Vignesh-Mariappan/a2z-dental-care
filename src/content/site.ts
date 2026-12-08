@@ -30,13 +30,7 @@ export type DoctorSpecialtyFilter =
   "surgery" | "orthodontics" | "prosthodontics" | "pediatric" | "periodontics";
 
 /** Keys of the generated photo manifest (`src/content/images.generated.ts`). */
-export type PhotoName =
-  | "hero-smile"
-  | "hero-smile-mobile"
-  | "family-kids"
-  | "senior-smile"
-  | "young-professional"
-  | "about-care";
+export type PhotoName = "hero-image" | "hero-image-mobile" | "about-care";
 
 export interface Photo {
   name: PhotoName;
@@ -61,8 +55,6 @@ export interface Service {
   description: string;
   /** Custom SVG illustration (owned by brand), in /public/illustrations. */
   illustration: string;
-  /** Optional lifestyle photo accent (Kids Dentistry, Implants, Invisalign only). */
-  accentPhoto?: Photo;
 }
 
 export interface Doctor {
@@ -118,7 +110,7 @@ export interface TimeSlot {
 export const clinic = {
   name: "A2Z Dental Care",
   legalName: "A2Z Dental Care",
-  tagline: "Better smile through better dentistry.",
+  tagline: "Exceptional Dentistry. Extraordinary Smiles.",
   positioning:
     "The best affordable dental clinic in Pallikaranai: expert specialists, gentle care, budget-friendly prices.",
   url: "https://www.a2zdentalcare.net",
@@ -326,24 +318,12 @@ export const nav = {
 
 export const photos = {
   hero: {
-    name: "hero-smile",
-    alt: "Smiling woman in Chennai with a bright, confident smile, after dental care at A2Z Dental Care, Pallikaranai",
+    name: "hero-image",
+    alt: "Smiling woman wearing a light blue kurti and jasmine flowers by a sunlit window",
   },
   heroMobile: {
-    name: "hero-smile-mobile",
-    alt: "Smiling woman in Chennai with a bright, confident smile, after dental care at A2Z Dental Care, Pallikaranai",
-  },
-  familyKids: {
-    name: "family-kids",
-    alt: "Mother and young son in school uniform smiling together at home in Chennai",
-  },
-  seniorSmile: {
-    name: "senior-smile",
-    alt: "Smiling grandfather in a white shirt and veshti on a home veranda in Chennai",
-  },
-  youngProfessional: {
-    name: "young-professional",
-    alt: "Smiling young professional holding a clear aligner case in a bright Chennai office",
+    name: "hero-image-mobile",
+    alt: "Smiling woman wearing a light blue kurti and jasmine flowers by a sunlit window",
   },
   aboutCare: {
     name: "about-care",
@@ -360,7 +340,7 @@ export const hero = {
   eyebrow: "Specialist dental clinic · Pallikaranai, Chennai",
   /** The page's ONLY H1. SEO-critical; LCP element. */
   h1: "Best Dental Clinic in Pallikaranai",
-  subline: "Better smile through better dentistry.",
+  subline: "Exceptional Dentistry. Extraordinary Smiles.",
   body: "Expert specialists, gentle care and budget-friendly prices. Consultation from ₹300.",
   primaryCta: { label: "Book Appointment", href: `#${sectionIds.booking}` },
   secondaryCta: { label: "WhatsApp Us", href: "https://wa.me/918939596662" },
@@ -475,7 +455,6 @@ export const services: readonly Service[] = [
     description:
       "Invisalign in Pallikaranai: clear aligners that gradually move your teeth while you keep brushing and flossing normally. Book a consultation to find out if aligners are right for you.",
     illustration: "/illustrations/service-invisalign.svg",
-    accentPhoto: photos.youngProfessional,
   },
   {
     id: "dental-implants",
@@ -485,7 +464,6 @@ export const services: readonly Service[] = [
     description:
       "Dental implants in Pallikaranai: a permanent replacement for missing teeth, or for teeth too decayed to restore. Your specialist explains every option in plain language before you decide.",
     illustration: "/illustrations/service-dental-implants.svg",
-    accentPhoto: photos.seniorSmile,
   },
   {
     id: "root-canal-treatment",
@@ -549,7 +527,6 @@ export const services: readonly Service[] = [
     description:
       "Kids dentist in Pallikaranai: gentle dental care from infancy through the teenage years, with our pedodontist (children's dentist).",
     illustration: "/illustrations/service-kids-dentistry.svg",
-    accentPhoto: photos.familyKids,
   },
 ] as const;
 

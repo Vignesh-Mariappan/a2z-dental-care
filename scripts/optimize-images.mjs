@@ -31,41 +31,28 @@ const BUDGET = { heroMobile: 70 * KB, at768: 40 * KB, max: 200 * KB };
 /** @type {{ name: string; source: string; aspect: [number, number]; widths: number[]; extract?: { left: number; top: number; width: number; height: number }; budgetKey?: "heroMobile"; avif?: { quality?: number; effort?: number } }[]} */
 const JOBS = [
   {
-    name: "hero-smile",
-    source: "hero-smile.png",
+    name: "hero-image",
+    source: "hero-image.png",
     aspect: [16, 9],
     widths: [960, 1280, 1920, 2560],
   },
   {
-    name: "hero-smile-mobile",
-    source: "hero-smile.png",
+    name: "hero-image-mobile",
+    source: "hero-image.png",
     aspect: [4, 5],
     widths: [480, 720, 960],
-    // Keep the woman in frame (source 2720×1530; subject on the right third).
-    extract: { left: 1330, top: 0, width: 1224, height: 1530 },
+    // Keep the face and jasmine in frame in the supplied 1672×941 source.
+    extract: { left: 640, top: 0, width: 752, height: 940 },
     budgetKey: "heroMobile",
   },
   {
-    name: "family-kids",
-    source: "family-kids.png",
-    aspect: [4, 3],
+    name: "about-care",
+    source: "about-care.png",
+    aspect: [3, 2],
     widths: [480, 768, 1080, 1440],
+    // Trim the generator mark at the bottom-right of the 2496×1664 source (QA D11).
+    extract: { left: 0, top: 0, width: 2346, height: 1564 },
   },
-  {
-    name: "senior-smile",
-    source: "senior-smile.png",
-    aspect: [4, 5],
-    widths: [480, 768, 1080, 1440],
-    // Dense foliage: needs a lower AVIF quality to meet the 40 KB @768w budget.
-    avif: { quality: 40 },
-  },
-  {
-    name: "young-professional",
-    source: "young-professional.png",
-    aspect: [4, 5],
-    widths: [480, 768, 1080, 1440],
-  },
-  { name: "about-care", source: "about-care.png", aspect: [3, 2], widths: [480, 768, 1080, 1440] },
 ];
 
 const AVIF = { quality: 50, effort: 6 };

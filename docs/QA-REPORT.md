@@ -2,7 +2,10 @@
 
 Owner: seo-qa. Checked against PROMPT.md (NON-NEGOTIABLE RULES, SEO, ACCESSIBILITY, DELIVERABLES & ACCEPTANCE CRITERIA).
 
-**Status: Run 2 (final, post-integration, 2026-12-08).** Audited commit `01de9d7` (on top of `cbb4256 phase 1`).
+**Status: Run 2 (final, post-integration, 2026-12-08).** Audited commit `01de9d7` (on top of `cbb4256 phase 1`). D9 and D10 were re-verified on `6ce67f4`. Audit servers now use port 4180, because 4173 is lead's preview server.
+
+Sections 1–5 preserve the earlier audit measurements. The navigation/image follow-up below
+records verification of the updated working tree, served from the rebuilt `out/` on port 4173.
 
 ## How this run was produced
 
@@ -31,7 +34,7 @@ Owner: seo-qa. Checked against PROMPT.md (NON-NEGOTIABLE RULES, SEO, ACCESSIBILI
 | Lighthouse SEO | = 100 | 100 | PASS |
 | Mobile 360 / DPR 3 (Perf / A11y / BP / SEO) | same | 100 / 100 / 100 / 100 | PASS |
 | Desktop 1280 (Perf / A11y / BP / SEO) | n/a | 100 / 100 / 100 / 100 | PASS |
-| LCP, mobile 412 | < 2.5 s | 2.0 s. LCP element is the hero `<img>` (hero-smile-mobile-960.avif) with `fetchpriority="high"`. Lighthouse's discovery checklist passes all 3 items | PASS |
+| LCP, mobile 412 | < 2.5 s | 2.0 s. LCP element was the previous mobile hero `<img>` with `fetchpriority="high"`. Lighthouse's discovery checklist passes all 3 items | PASS |
 | LCP, mobile 360 / DPR 3 | < 2.5 s | 0.9 s. LCP element is the **H1** | PASS |
 | LCP, desktop 1280 | n/a | 0.3 s | PASS |
 | CLS | < 0.05 | 0 (all three configurations) | PASS |
@@ -39,7 +42,7 @@ Owner: seo-qa. Checked against PROMPT.md (NON-NEGOTIABLE RULES, SEO, ACCESSIBILI
 | Initial JS, gzipped (non-`nomodule` scripts in `out/index.html`) | ≤ 180 KB | **174.9 KB** (9 scripts). Lead measured 175.4 KB with a different gzip level | PASS (5 KB headroom) |
 | `nomodule` polyfill (not downloaded by modern browsers) | n/a | 38.5 KB gz | n/a |
 | 3D (three / R3F) in the initial HTML | Lazy, after LCP | Not referenced or preloaded by `out/index.html`. The lazy chunk is 237.6 KB gz. On desktop it starts loading about 1.05 s after navigation, after LCP. On mobile and under reduced motion it never loads (no `<canvas>`) | PASS |
-| Largest image request at 360px | ≤ 70 KB | 47.5 KB (hero-smile-mobile-960.avif) | PASS |
+| Largest image request at 360px | ≤ 70 KB | 47.5 KB (previous mobile hero) | PASS |
 | Image transfer on first mobile load | ≤ 250 KB | 63.8 KB at 412; 72.7 KB at 360 / DPR 3 | PASS |
 | Fonts on first load | n/a | 2 latin woff2 files (Inter 47.6 KB, Montserrat 35.0 KB). **No latin-ext file is requested** at 412 or at 360 (D6 verified) | PASS |
 | Console errors | 0 | 0 errors in every Lighthouse run and every puppeteer pass, including dialog, sheet and FAQ interactions. One known **warning** on desktop only: `THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.` It comes from R3F internals and is recorded as a warning, not an error | PASS |
@@ -107,7 +110,7 @@ PASS = verified in this run · FAIL = open defect · N/V = not verifiable in thi
 
 | Item | Status | Notes |
 |---|---|---|
-| Full keyboard support | **FAIL** (D9) | Tab order is logical: skip link, then CTAs, then rating badges, then marquee pause, then the services scroller, then cards. Dialogs and the sheet trap focus and close on Escape. But after closing, focus is not returned to the trigger (D9) |
+| Full keyboard support | PASS | Tab order is logical: skip link, then CTAs, then rating badges, then marquee pause, then the services scroller, then cards. Dialogs and the sheet trap focus, close on Escape, and return focus to the trigger (D9 fixed in `6ce67f4`) |
 | Visible focus rings | PASS | 3px outline, or a ring via box-shadow, on every focused control sampled |
 | Skip-to-content link | PASS | First Tab stop, visible on focus, moves to `#main` |
 | ARIA on carousels and dialogs | PASS | Dialog is labelled ("Invisalign in Pallikaranai"); the carousel region has a roledescription. Lighthouse found no ARIA issues |
@@ -129,9 +132,9 @@ PASS = verified in this run · FAIL = open defect · N/V = not verifiable in thi
 | D6 | Medium (perf) | ₹ (U+20B9) pulled in latin-ext font files (about 150 KB) | lead | **Fixed and verified**: "Rupee" local `@font-face`. No latin-ext requested at 412 or 360 |
 | D7 | Low (perf) | Mobile hero image is the LCP element, not the H1 | lead | **Fixed**: `fetchpriority="high"`. LCP is 2.0 s at 412 (image) and 0.9 s at 360 (H1) |
 | D8 | Low | OG image used the fallback font | seo-qa | **Done**: Montserrat Bold/SemiBold plus OFL.txt, build-time only |
-| D9 | Medium (a11y, WCAG 2.4.3) | After closing the Services dialog (360 and 1280) or the mobile nav sheet (360), focus goes to `<body>` instead of the trigger. Reproduced 2/2 times in each case. Both are lazy-loaded and opened through controlled `open` with no Radix Trigger, so Radix has nothing to restore focus to. Fix: `onCloseAutoFocus={(e) => { e.preventDefault(); triggerRef.current?.focus(); }}` in `ServicesDialog.tsx` and `NavMobileMenu.tsx` | sections-a | **Open**, reported |
-| D10 | Low (visual) | At 360px the footer outlined wordmark is clipped and reads "A2Z DENTAL CAR". `FooterBits.tsx:74` `clamp(2.25rem,9.5vw,9rem)` has a 36px floor, wider than the ~312px content box. Fix: e.g. `clamp(1.5rem,8vw,9rem)` | sections-b | **Open**, reported |
-| D11 | Medium (quality) | The image generator's four-point sparkle watermark is visible in the bottom-right corner of `hero-smile` (desktop 16:9 crop, visible on the 1280 hero), `family-kids`, `senior-smile`, `young-professional` and `about-care`. The mobile hero crop (`hero-smile-mobile`) is clean. Fix in `scripts/optimize-images.mjs`: a per-job `extract` that trims about 6% from the right and bottom edges before the aspect crop, or clean the raw PNGs, then run `npm run images` | lead | **Open**, reported |
+| D9 | Medium (a11y, WCAG 2.4.3) | After closing the Services dialog (360 and 1280) or the mobile nav sheet (360), focus goes to `<body>` instead of the trigger. Reproduced 2/2 times in each case. Both are lazy-loaded and opened through controlled `open` with no Radix Trigger, so Radix has nothing to restore focus to. Fix: `onCloseAutoFocus={(e) => { e.preventDefault(); triggerRef.current?.focus(); }}` in `ServicesDialog.tsx` and `NavMobileMenu.tsx` | sections-a | **Fixed and verified** (`6ce67f4`): `onCloseAutoFocus` refocuses the opener. Focus returns to "Learn more about Invisalign" at 360 and 1280 and to "Open menu" at 360, 2/2 each. Refocus is skipped when a menu link or "Book this treatment" closes it |
+| D10 | Low (visual) | At 360px the footer outlined wordmark is clipped and reads "A2Z DENTAL CAR". `FooterBits.tsx:74` `clamp(2.25rem,9.5vw,9rem)` has a 36px floor, wider than the ~312px content box. Fix: e.g. `clamp(1.5rem,8vw,9rem)` | sections-b | **Fixed and verified** (`6ce67f4`): the wordmark fits at 320px (280/280px) and 360px (320/320px) |
+| D11 | Medium (quality) | Generator marks were visible on the previous desktop hero, treatment photo accents and `about-care` | lead | **Fixed and visually verified**: hero replaced with the newly supplied image; treatment photos removed; About pipeline trims 6% from the right and bottom before resizing |
 
 ## 4. Remaining clinic TODOs (from `clinicTodos` in site.ts)
 
@@ -176,3 +179,34 @@ After deploying, also run:
 - Schema Markup Validator: https://validator.schema.org/
 - Social previews: the Facebook Sharing Debugger and the X Card Validator should both show the 1200×630 OG image
 - Real-device checks on iOS Safari, Firefox and Samsung Internet at 360/768/1280/1920
+
+## 6. Navigation and image follow-up (2026-12-08)
+
+- Fixed the mobile/tablet sheet's transparent background: `tailwind-merge` treated
+  `bg-aurora` as a background colour and removed `bg-porcelain`. The `noise` utility also
+  introduced relative positioning on a fixed overlay. The sheet now keeps its fixed positioning
+  and opaque porcelain surface, with the aurora in a separate decorative child.
+- Browser assertions at 360, 768 and 1023px, each with normal and reduced motion:
+  the sheet covers the viewport, computes to `position: fixed` and
+  `background-color: rgb(247, 250, 252)`, has no horizontal page overflow, traps keyboard focus,
+  closes on Escape and restores focus to its opener. Mobile and tablet screenshots visually
+  confirm there is no underlying page content showing through. Tablet treatment-link navigation
+  also closes the sheet and reaches `#services`.
+- Replaced the hero with `raw/hero-image.png`, generated AVIF/WebP desktop and mobile crops
+  without upscaling, and visually checked the crop. Art-directed source selection passes at
+  360, 768, 1280 and 1920px. Mobile AVIF is at most 32.6 KB; WebP at most 47.4 KB.
+- All nine treatment cards and the tested treatment dialogs use SVG illustrations only.
+  Dialog open/close, focus restoration and booking prefill pass at 360 and 1280px.
+- Deleted the retired raw hero/treatment PNGs and all 38 retired generated image files.
+  No retired image-name or accent-photo references remain in repository source or documentation;
+  the rebuilt export contains only the new hero and About photo variants.
+- Reprocessed and visually checked the About image to resolve D11. Completed the README's
+  content, images, flags, form-provider and clinic-confirmation instructions.
+- `npm run build`, `npm run typecheck`, `npm run lint`, `npm test` (33/33),
+  targeted Prettier checks and `git diff --check` pass.
+- Fresh mobile Lighthouse: **100 Performance / 100 Accessibility / 100 Best Practices /
+  100 SEO**, LCP **1.7s**, CLS **0**, TBT **10ms**, **0 console errors**.
+  Initial image transfer is **48.9 KB**; initial module JS is **173.7 KB gzipped**.
+
+These are Chromium checks, not new real-device Safari, Firefox or Samsung Internet results.
+Clinic confirmations and the external Google validators listed above still require follow-up.

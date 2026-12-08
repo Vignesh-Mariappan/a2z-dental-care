@@ -1,5 +1,6 @@
 /** Gradient-ring monogram avatar. No photos until the clinic supplies real ones. */
 import { cn } from "@/lib/utils";
+import { Spin } from "@/components/motion/Spin";
 
 const RINGS = [
   "bg-[conic-gradient(from_200deg,#2e7dbe,#5db6e8,#00c2cb,#2e7dbe)]",
@@ -16,16 +17,18 @@ export default function DoctorsAvatar({
   variant?: number;
   size?: "md" | "lg";
 }) {
+  const Ring = size === "lg" ? Spin : "div";
+
   return (
     <div
       aria-hidden="true"
       className={cn(
-        "grid shrink-0 place-items-center rounded-full p-[3px] shadow-glow",
-        RINGS[variant % RINGS.length],
+        "relative grid shrink-0 place-items-center rounded-full p-[3px] shadow-glow",
         size === "lg" ? "size-28 sm:size-36" : "size-20",
       )}
     >
-      <div className="grid size-full place-items-center rounded-full bg-white">
+      <Ring className={cn("absolute inset-0 rounded-full", RINGS[variant % RINGS.length])} />
+      <div className="relative grid size-full place-items-center rounded-full bg-white">
         <span
           className={cn(
             "text-gradient-brand font-display font-bold tracking-tight",

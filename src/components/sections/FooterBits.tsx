@@ -67,11 +67,12 @@ export function FooterWordmark() {
     <div
       ref={wrap}
       aria-hidden="true"
-      className="pointer-events-none mt-10 overflow-hidden select-none"
+      className="@container pointer-events-none mt-10 overflow-hidden select-none"
     >
       <p
         ref={text}
-        className="text-center font-display text-[clamp(1.25rem,8.5vw,9rem)] leading-[0.9] font-extrabold tracking-tight whitespace-nowrap"
+        className="text-center font-display text-[clamp(1.25rem,10cqi,9rem)] leading-[0.9] font-extrabold tracking-tight whitespace-nowrap"
+        // Sized in container units: the ~9.5em-wide wordmark fills ~95% of the container at any width.
         // Outline = 8-way text-shadow behind a background-coloured fill. (-webkit-text-stroke would
         // also trace the overlapping contours inside the variable font's glyphs.)
         style={{ color: "var(--color-ink)", textShadow: OUTLINE }}

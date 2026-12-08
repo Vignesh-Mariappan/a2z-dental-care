@@ -26,7 +26,7 @@ You are a senior creative frontend engineer and motion designer who has shipped 
 # CONTENT (source of truth: do not change facts)
 
 **Brand:** A2Z Dental Care
-**Tagline:** "Better smile through better dentistry."
+**Tagline:** "Exceptional Dentistry. Extraordinary Smiles."
 **Positioning line (hero/subheads):** "The best affordable dental clinic in Pallikaranai: expert specialists, gentle care, budget-friendly prices."
 
 **Address (keep character-for-character IDENTICAL everywhere: page, footer, schema):**
@@ -125,7 +125,7 @@ The clinic is in Pallikaranai, Chennai, Tamil Nadu. All visuals must feel local 
 - Doctor avatars: gradient-ring monograms (initials) until real photos exist.
 
 **Photos (supplied by the client as raw PNGs; wire them up, do not create them):**
-- Raw sources in `/raw` (git-ignored): `hero-smile.png`, `family-kids.png`, `senior-smile.png`, `young-professional.png`, `about-care.png` (AI-generated, ~2048px, ~7 MB each; never ship these).
+- Raw sources in `/raw` (git-ignored): `hero-image.png` (1672×941) and `about-care.png`. Never ship the raw PNGs.
 - Use these photos as lifestyle imagery only, never labelled as patients, doctors or results.
 - Alt text describes the image and includes location context where natural (e.g. "Smiling woman in Chennai after dental care at A2Z Dental Care, Pallikaranai").
 
@@ -138,18 +138,15 @@ The clinic is in Pallikaranai, Chennai, Tamil Nadu. All visuals must feel local 
 
 | Name | Source | Aspect | Widths |
 |---|---|---|---|
-| hero-smile | raw/hero-smile.png | 16:9 | 960, 1280, 1920, 2560 |
-| hero-smile-mobile | raw/hero-smile.png | 4:5 | 480, 720, 960 |
-| family-kids | raw/family-kids.png | 4:3 | 480, 768, 1080, 1440 |
-| senior-smile | raw/senior-smile.png | 4:5 | 480, 768, 1080, 1440 |
-| young-professional | raw/young-professional.png | 4:5 | 480, 768, 1080, 1440 |
+| hero-image | raw/hero-image.png | 16:9 | 960, 1280, 1920, 2560 |
+| hero-image-mobile | raw/hero-image.png | 4:5 | 480, 720, 960 |
 | about-care | raw/about-care.png | 3:2 | 480, 768, 1080, 1440 |
 
    Allow a per-job manual crop override (`extract: { left, top, width, height }`) so the desktop hero keeps the empty space for the headline.
 
 3. **`<ResponsiveImage>` component** (`src/components/media/ResponsiveImage.tsx`): renders `<picture>` with AVIF then WebP `<source>` elements, a WebP `<img>` fallback, explicit `width`/`height` (zero CLS), the blur placeholder as a background that fades out on load, `decoding="async"`, and `loading="lazy"` by default. Required `sizes` prop. Typical values: full-bleed `100vw`; half-width sections `(min-width: 1024px) 50vw, 100vw`; cards `(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw`.
 
-4. **Hero art direction (`<HeroImage>`):** below 768px serve the 4:5 `hero-smile-mobile` crop; at 768px and above the 16:9 `hero-smile`. Not lazy; `fetchpriority="high"` only if the image is the LCP element (by design the H1 should be LCP). Preload is unnecessary unless Lighthouse shows the image as LCP.
+4. **Hero art direction (`<HeroImage>`):** below 768px serve the 4:5 `hero-image-mobile` crop; at 768px and above the 16:9 `hero-image`. Not lazy; `fetchpriority="high"` only if the image is the LCP element (by design the H1 should be LCP). Preload is unnecessary unless Lighthouse shows the image as LCP. Skip variants larger than the source crop; the current source supports 960/1280 desktop and 480/720 mobile.
 
 5. **Budgets (fail the script with a warning table if exceeded):** mobile hero ≤ 70 KB, any other image ≤ 40 KB at 768w, nothing over 200 KB. Total image weight on first mobile load ≤ 250 KB.
 
@@ -161,17 +158,17 @@ One component per section in `src/components/sections/`.
 1. **Preloader (≤ 1.2s, once per session via sessionStorage):** the logo-assembly animation (crown down, roots up, "2" pops). Never delays LCP beyond that.
 2. **Sticky nav:** horizontal logo; transparent → frosted glass on scroll; hides on scroll-down, reveals on scroll-up; Motion `layoutId` active-section pill; full-screen mobile sheet with staggered links; persistent "Book Appointment" CTA.
 3. **Hero:**
-   - H1 (SEO-critical, GSAP SplitText mask reveal): "Best Dental Clinic in Pallikaranai", with a visual sub-line "Better smile through better dentistry."
+   - H1 (SEO-critical, GSAP SplitText mask reveal): "Best Dental Clinic in Pallikaranai", with a visual sub-line "Exceptional Dentistry. Extraordinary Smiles."
    - Supporting copy: "Expert specialists, gentle care and budget-friendly prices. Consultation from ₹300."
    - CTAs: "Book Appointment" (primary), "WhatsApp Us" (secondary); magnetic on desktop.
    - Rating badges directly under the CTAs: "★ 400+ Google reviews" and "5.0 on Practo · 99% recommend", each linking out. These are the most persuasive element above the fold, so give them design priority.
-   - Visual: the R3F glossy iridescent 3D tooth reacting to cursor (spring physics) and scroll, layered with the `<HeroImage>` (art-directed `hero-smile`) or an SVG composition. AVIF poster fallback on mobile, low-power devices (`hardwareConcurrency <= 4`, `saveData`) or reduced motion. LCP must be the H1 text, not the canvas.
+   - Visual: the R3F glossy iridescent 3D tooth reacting to cursor (spring physics) and scroll, rotatable by mouse drag or touch (with inertia), layered with the `<HeroImage>` (art-directed `hero-image`) or an SVG composition. AVIF poster fallback on low-power devices (`hardwareConcurrency <= 4`, `saveData`) or reduced motion. LCP must be the H1 text, not the canvas.
    - Aurora / gradient-mesh background in brand blues and teal.
 4. **Stats band:** animated count-up counters (once in view): 400+ Google reviews · 18+ years experience · 8 specialists · ₹300 consultation. Only these real numbers.
 5. **Trust marquee:** seamless infinite marquee of service names (pauses on hover), plus a second row of "Patients love" chips moving the opposite direction.
 6. **About:** split layout, scroll text reveal, `about-care` image (via `<ResponsiveImage>`) with parallax.
 7. **Why choose us:** 6 bento cards with animated SVG icons, 3D tilt on hover, cursor-following spotlight glow. The "Budget-friendly" card is visually highlighted.
-8. **Services (centrepiece):** GSAP ScrollTrigger pinned horizontal scroll on desktop (9 cards with their SVG illustrations), snap carousel on mobile. Each card opens a shadcn Dialog with the full description and a "Book this treatment" CTA that pre-fills the booking form. Use `family-kids`, `senior-smile` and `young-professional` as accents for Kids Dentistry, Implants and Invisalign.
+8. **Services (centrepiece):** GSAP ScrollTrigger pinned horizontal scroll on desktop (9 cards with their SVG illustrations), snap carousel on mobile. Each card opens a shadcn Dialog with the full description and a "Book this treatment" CTA that pre-fills the booking form. Use illustrations only; no lifestyle photo accents.
 9. **Smile transformations:** before/after drag-slider component, built but feature-flagged OFF until real, consented patient photos exist.
 10. **Doctors:** featured Dr. Mareeswari card + grid of 7 with specialty filter chips (Surgery, Orthodontics, Prosthodontics, Pediatric, Periodontics). Monogram avatars, staggered entrance.
 11. **Reviews:** header "Loved by 400+ patients on Google". Draggable, auto-advancing carousel of real reviews with a Google badge; buttons "Read all reviews on Google" and "See us on Practo"; a "Leave us a review" link.
@@ -264,11 +261,8 @@ src/
 Add this style line to every prompt:
 > Style: editorial lifestyle photography, natural soft daylight, shallow depth of field, clean airy composition, subtle cool aqua-teal colour grade with warm skin tones, 85mm lens, photorealistic, no text, no logos, natural healthy teeth with realistic proportions.
 
-1. **hero-smile (16:9, empty space on the left for the headline):** A Tamil woman in her early 30s from Chennai, wearing a light cotton kurti and small gold stud earrings, hair in a neat braid with a few jasmine flowers, laughing naturally with a confident bright smile, standing by a sunlit window in a modern Chennai apartment, soft background.
-2. **family-kids (4:3):** A young South Indian mother and her 7-year-old son in a school uniform, sitting on a sofa in a bright modern Chennai home, the boy grinning showing healthy baby teeth, the mother smiling at him, warm and relaxed.
-3. **senior-smile (4:5):** A Tamil grandfather in his late 60s in a white cotton shirt and veshti, silver hair, sitting on a home veranda with potted plants, smiling broadly with a full natural-looking set of teeth, dignified and happy.
-4. **young-professional (4:5):** A South Indian man in his late 20s in a smart casual shirt, in an OMR-style IT office corridor with glass and greenery, smiling confidently, holding a clear aligner case.
-5. **about-care (3:2):** Close-up of the hands of a South Indian dental assistant in teal scrubs and gloves arranging sterilised dental instruments on a tray, clean white and aqua tones, no faces, calm and hygienic.
+1. **hero-image (16:9, empty space on the left for the headline):** A Tamil woman in her early 30s from Chennai, wearing a light cotton kurti and small gold stud earrings, hair in a neat braid with a few jasmine flowers, laughing naturally with a confident bright smile, standing by a sunlit window in a modern Chennai apartment, soft background.
+2. **about-care (3:2):** Close-up of the hands of a South Indian dental assistant in teal scrubs and gloves arranging sterilised dental instruments on a tray, clean white and aqua tones, no faces, calm and hygienic.
 
 Check every smile at 100% zoom for extra, merged or distorted teeth before use. Save the PNGs with the names above in `/raw` and run `npm run images`. The script does all cropping, resizing and conversion. Ask the image tool for the target aspect ratio directly so less of the image is cropped away.
 

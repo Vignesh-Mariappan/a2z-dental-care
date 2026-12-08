@@ -50,8 +50,12 @@ export default function NavMobileMenu({
             e.preventDefault();
             returnFocusRef.current?.focus({ preventScroll: true });
           }}
-          className="noise w-full max-w-none bg-porcelain bg-aurora sm:max-w-none"
+          className="isolate w-full max-w-none bg-porcelain sm:max-w-none"
         >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 bg-aurora"
+          />
           <SheetTitle className="sr-only">{clinic.name} menu</SheetTitle>
           <SheetDescription className="sr-only">
             Jump to a section of the page or book an appointment.

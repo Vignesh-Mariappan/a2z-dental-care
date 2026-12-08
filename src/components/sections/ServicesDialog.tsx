@@ -7,7 +7,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { CalendarCheckIcon } from "lucide-react";
 import { servicesSection, type Service } from "@/content/site";
-import { ResponsiveImage } from "@/components/media/ResponsiveImage";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useSmoothScroll } from "@/components/motion/SmoothScroll";
@@ -65,15 +64,6 @@ export function ServicesDialog({ service, onClose, returnFocusRef }: ServicesDia
                 decoding="async"
                 className="w-full"
               />
-              {service.accentPhoto && (
-                <ResponsiveImage
-                  name={service.accentPhoto.name}
-                  alt={service.accentPhoto.alt}
-                  sizes="(min-width: 640px) 320px, 90vw"
-                  className="max-h-48 rounded-3xl shadow-glass"
-                  style={{ aspectRatio: "16 / 9" }}
-                />
-              )}
             </div>
             <div className="flex flex-col gap-4 p-6 pt-8 sm:p-8">
               <p className="eyebrow">{service.name}</p>

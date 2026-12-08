@@ -2,7 +2,8 @@
  * Hero (owner: sections-a). Server component; only SplitHeading / Magnetic / HeroToothLoader hydrate.
  * The page's ONLY <h1>, and the LCP element: the text is in the static HTML and painted at once;
  * the photo and 3D tooth never block it. Mobile: text first, photo card below. ≥1024px: the
- * art-directed photo becomes a full-bleed backdrop with the headline in its empty left space.
+ * art-directed photo fills the right ~62% of the hero; the headline and 3D tooth sit on the light
+ * left side.
  */
 import { ArrowUpRightIcon, MessageCircleIcon, StarIcon } from "lucide-react";
 import { hero, trust } from "@/content/site";
@@ -73,14 +74,20 @@ export default function Hero() {
             <p className="eyebrow">{hero.eyebrow}</p>
           </div>
 
-          <SplitHeading
-            as="h1"
-            intro
-            id={`${hero.id}-heading`}
-            className="mt-3 text-display font-extrabold text-ink"
-          >
-            {hero.h1}
-          </SplitHeading>
+          {/* H1 capped at ~6.2em (always 3 lines) so the 3D tooth sits on the light background beside it */}
+          <div className="mt-3 flex items-center gap-2 sm:gap-6">
+            <SplitHeading
+              as="h1"
+              intro
+              id={`${hero.id}-heading`}
+              className="max-w-[6.2em] shrink-0 text-display font-extrabold text-ink"
+            >
+              {hero.h1}
+            </SplitHeading>
+            <div className="min-w-0 flex-1 sm:max-w-44 lg:w-48 lg:max-w-none lg:flex-none xl:w-60">
+              <HeroToothLoader className="drop-shadow-[0_18px_30px_rgb(15_63_107/0.28)]" />
+            </div>
+          </div>
 
           <p className="mt-3 text-gradient-brand font-display text-h3 font-bold">{hero.subline}</p>
           <p className="mt-3 max-w-md text-lead text-slate-text">{hero.body}</p>
@@ -114,23 +121,16 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Visual: photo + 3D tooth. In-flow card on small screens, full-bleed backdrop on lg. */}
+      {/* Visual: photo. In-flow card on small screens; on lg it fills the right 55–62% of the hero,
+          cropped so the face stays clear of the headline and tooth. */}
       <div className="relative container-site -mt-2 pb-10 lg:static lg:mt-0 lg:max-w-none lg:p-0">
         <div className="relative lg:static">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-5xl shadow-glow md:aspect-[16/9] lg:absolute lg:inset-0 lg:-z-10 lg:aspect-auto lg:rounded-none lg:shadow-none">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-5xl shadow-glow md:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:left-[45%] lg:-z-10 lg:aspect-auto lg:rounded-none lg:[mask-image:linear-gradient(90deg,transparent,#000_35%)] lg:shadow-none xl:left-[38%]">
             <HeroImage
               className="h-full w-full"
-              imgClassName="object-cover lg:object-[75%_center]"
-              sizes="100vw"
+              imgClassName="object-cover lg:object-[55%_center]"
+              sizes="(min-width: 1024px) 62vw, 100vw"
             />
-            {/* Keeps the headline AA-legible over the photo on lg */}
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 hidden bg-[linear-gradient(90deg,var(--color-porcelain)_0%,rgb(247_250_252/0.92)_28%,rgb(247_250_252/0.4)_48%,transparent_66%)] lg:block"
-            />
-          </div>
-          <div className="absolute -bottom-5 left-1/2 w-28 -translate-x-1/2 sm:right-8 sm:left-auto sm:translate-x-0 md:w-36 lg:right-[7%] lg:bottom-[12%] lg:w-60">
-            <HeroToothLoader className="drop-shadow-2xl" />
           </div>
         </div>
       </div>

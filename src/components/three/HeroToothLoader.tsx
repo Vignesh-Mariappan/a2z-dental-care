@@ -3,8 +3,8 @@
  * Hero visual slot used by Hero.tsx (owner: brand). Kept tiny: it is in the initial bundle.
  *  - Always renders the static, decorative poster first (in the static HTML; never hidden by SSR).
  *  - Capability checks run BEFORE any import(): not reduced motion, not low-power (cores ≤ 4,
- *    Save-Data, ≤ 4 GB), viewport ≥ 768px, WebGL available. Only then, after the intro, window
- *    load (after LCP) and an idle callback, is <HeroTooth> (three.js + R3F) fetched via a plain
+ *    Save-Data, ≤ 4 GB), WebGL available. Phones are included so the tooth can be rotated by touch.
+ *    Only then, after the intro, window load (after LCP) and an idle callback, is <HeroTooth> (three.js + R3F) fetched via a plain
  *    dynamic import() — a separate, client-only chunk that never enters the initial bundle.
  *  - The canvas cross-fades in over the poster after its first frame; if anything fails, the
  *    poster simply stays.
@@ -38,7 +38,6 @@ class Fallback extends Component<{ children: ReactNode }, { failed: boolean }> {
 
 function canRun3d(): boolean {
   if (prefersReducedMotion() || isLowPowerDevice()) return false;
-  if (!window.matchMedia("(min-width: 768px)").matches) return false;
   try {
     const c = document.createElement("canvas");
     return !!(c.getContext("webgl2") ?? c.getContext("webgl"));

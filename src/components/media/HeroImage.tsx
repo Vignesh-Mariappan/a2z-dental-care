@@ -1,5 +1,5 @@
 /**
- * Art-directed hero photo: 4:5 `hero-smile-mobile` below 768px, 16:9 `hero-smile` from 768px.
+ * Art-directed hero photo: 4:5 `hero-image-mobile` below 768px, 16:9 `hero-image` from 768px.
  * Not lazy. Lighthouse (QA run 1, mobile) measured this image as the LCP element, so it gets
  * fetchpriority="high" by default (PROMPT.md › IMAGE PIPELINE §4). Zero-JS server component.
  * Owner: lead.
@@ -25,15 +25,15 @@ export function HeroImage({
   priority = true,
   sizes = "100vw",
 }: HeroImageProps) {
-  const desktop = images["hero-smile"];
-  const mobile = images["hero-smile-mobile"];
+  const desktop = images["hero-image"];
+  const mobile = images["hero-image-mobile"];
 
   return (
     <picture className={cn("relative block overflow-hidden", className)}>
       <source
         media={DESKTOP}
         type="image/avif"
-        srcSet={srcSet("hero-smile", "avif")}
+        srcSet={srcSet("hero-image", "avif")}
         sizes={sizes}
         width={desktop.width}
         height={desktop.height}
@@ -41,15 +41,15 @@ export function HeroImage({
       <source
         media={DESKTOP}
         type="image/webp"
-        srcSet={srcSet("hero-smile", "webp")}
+        srcSet={srcSet("hero-image", "webp")}
         sizes={sizes}
         width={desktop.width}
         height={desktop.height}
       />
-      <source type="image/avif" srcSet={srcSet("hero-smile-mobile", "avif")} sizes={sizes} />
-      <source type="image/webp" srcSet={srcSet("hero-smile-mobile", "webp")} sizes={sizes} />
+      <source type="image/avif" srcSet={srcSet("hero-image-mobile", "avif")} sizes={sizes} />
+      <source type="image/webp" srcSet={srcSet("hero-image-mobile", "webp")} sizes={sizes} />
       <img
-        src={`/images/hero-smile-mobile-${mobile.widths[0]}.webp`}
+        src={`/images/hero-image-mobile-${mobile.widths[0]}.webp`}
         alt={photos.hero.alt}
         width={mobile.width}
         height={mobile.height}

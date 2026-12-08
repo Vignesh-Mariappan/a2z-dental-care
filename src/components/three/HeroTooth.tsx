@@ -3,12 +3,20 @@
  * The ONE hero 3D element (owner: brand): a glossy, iridescent tooth in the brand blue → teal →
  * green gradient whose silhouette matches the poster (and echoes the logo mark). Geometry is built
  * procedurally (no model download, no network): the outline is "inflated" into a smooth pillow.
- * Reacts to the cursor with spring physics and to page scroll.
+ * Drag (mouse or touch) to rotate it, with inertia; otherwise it leans toward the cursor with
+ * spring physics and turns with page scroll.
  *
  * ONLY ever loaded through HeroToothLoader via next/dynamic (ssr: false), after LCP, on idle, so
  * three.js / R3F never enter the initial bundle. Renders only while on screen; DPR capped.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type RefObject,
+} from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   BufferAttribute,
@@ -19,6 +27,7 @@ import {
   type Group,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { cn } from "@/lib/utils";
 import { TOOTH_OUTLINE } from "./tooth-outline";
 
 export interface HeroToothProps {
@@ -241,7 +250,19 @@ function StudioEnvironment() {
   return <primitive object={env} attach="environment" />;
 }
 
-function Tooth({ onReady }: { onReady?: () => void }) {
+/** Drag-to-rotate state shared between the canvas wrapper (pointer events) and the frame loop. */
+interface DragState {
+  active: boolean;
+  yaw: number;
+  pitch: number;
+  vYaw: number;
+  vPitch: number;
+}
+
+const MAX_PITCH = 1.1; // radians
+const DRAG_SPEED = 0.012; // radians per CSS pixel
+
+function Tooth({ onReady, dragRef }: { onReady?: () => void; dragRef: RefObject<DragState> }) {
   const group = useRef<Group>(null);
   const geometry = useMemo(() => buildToothGeometry(TOOTH_OUTLINE), []);
   const material = useMemo(
@@ -287,15 +308,26 @@ function Tooth({ onReady }: { onReady?: () => void }) {
     const t = state.clock.elapsedTime;
     const scroll = Math.min(window.scrollY / Math.max(1, window.innerHeight), 1.5);
     const s = spring.current;
-    // Damped spring toward the cursor (stiffness 38, damping 8) plus a scroll-driven turn.
-    const tx = pointer.current.y * 0.32 + scroll * 0.2;
-    const ty = pointer.current.x * 0.6 + scroll * 1.6;
+    const d = dragRef.current;
+    // Released: carry on spinning with the fling velocity, decaying smoothly.
+    if (!d.active) {
+      const decay = Math.exp(-3.5 * dt);
+      d.vYaw *= decay;
+      d.vPitch *= decay;
+      d.yaw += d.vYaw * dt;
+      d.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, d.pitch + d.vPitch * dt));
+    }
+    // Damped spring (stiffness 38, damping 8) toward the dragged rotation, plus a subtle lean
+    // toward the cursor (off while dragging) and a scroll-driven turn.
+    const lean = d.active ? 0 : 1;
+    const tx = d.pitch + pointer.current.y * 0.25 * lean + scroll * 0.2;
+    const ty = d.yaw + pointer.current.x * 0.45 * lean + scroll * 1.6;
     s.vx += ((tx - s.rx) * 38 - s.vx * 8) * dt;
     s.vy += ((ty - s.ry) * 38 - s.vy * 8) * dt;
     s.rx += s.vx * dt;
     s.ry += s.vy * dt;
     g.rotation.set(s.rx, s.ry + Math.sin(t * 0.35) * 0.18, Math.sin(t * 0.5) * 0.05);
-    g.position.y = Math.sin(t * 0.8) * 0.07 - scroll * 0.5;
+    g.position.y = Math.sin(t * 0.8) * 0.05 - scroll * 0.2;
     if (!s.ready) {
       s.ready = true;
       onReady?.();
@@ -312,6 +344,37 @@ function Tooth({ onReady }: { onReady?: () => void }) {
 export default function HeroTooth({ className, onReady }: HeroToothProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const [onScreen, setOnScreen] = useState(true);
+  const [grabbing, setGrabbing] = useState(false);
+  const drag = useRef<DragState>({ active: false, yaw: 0, pitch: 0, vYaw: 0, vPitch: 0 });
+  const last = useRef({ x: 0, y: 0, t: 0 });
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current.active = true;
+    drag.current.vYaw = drag.current.vPitch = 0;
+    last.current = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+    setGrabbing(true);
+  };
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d.active) return;
+    const dx = e.clientX - last.current.x;
+    const dy = e.clientY - last.current.y;
+    const dt = Math.max(1, e.timeStamp - last.current.t) / 1000;
+    d.yaw += dx * DRAG_SPEED;
+    d.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, d.pitch + dy * DRAG_SPEED));
+    d.vYaw = (dx * DRAG_SPEED) / dt;
+    d.vPitch = (dy * DRAG_SPEED) / dt;
+    last.current = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+  };
+  const onPointerEnd = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!drag.current.active) return;
+    // A pause before release means no fling.
+    if (e.timeStamp - last.current.t > 80) drag.current.vYaw = drag.current.vPitch = 0;
+    drag.current.active = false;
+    setGrabbing(false);
+  };
 
   // Pause rendering while the hero is off-screen.
   useEffect(() => {
@@ -325,19 +388,36 @@ export default function HeroTooth({ className, onReady }: HeroToothProps) {
   }, []);
 
   return (
-    <div ref={wrap} className={className} aria-hidden="true">
+    <div
+      ref={wrap}
+      aria-hidden="true"
+      data-cursor="hover"
+      className={cn(
+        className,
+        "touch-none select-none",
+        // Native grab cursor only when the custom cursor isn't drawn (it hides the native one).
+        grabbing
+          ? "[html:not([data-cursor=on])_&]:cursor-grabbing"
+          : "[html:not([data-cursor=on])_&]:cursor-grab",
+      )}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerEnd}
+      onPointerCancel={onPointerEnd}
+    >
       <Canvas
         frameloop={onScreen ? "always" : "never"}
         dpr={[1, 1.75]}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-        camera={{ position: [0, 0, 9], fov: 30 }}
+        // 3.2-unit-tall tooth fills ~88% of the frame height, like the poster.
+        camera={{ position: [0, 0, 6.9], fov: 30 }}
         style={{ pointerEvents: "none" }}
       >
         <StudioEnvironment />
         <ambientLight intensity={0.35} />
         <directionalLight position={[3, 4, 5]} intensity={1.6} />
         <directionalLight position={[-4, -2, 2]} intensity={0.5} color="#00C2CB" />
-        <Tooth onReady={onReady} />
+        <Tooth onReady={onReady} dragRef={drag} />
       </Canvas>
     </div>
   );
