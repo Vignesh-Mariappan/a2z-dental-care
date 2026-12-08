@@ -71,7 +71,7 @@ export function FooterWordmark() {
     >
       <p
         ref={text}
-        className="text-center font-display text-[clamp(2.25rem,9.5vw,9rem)] leading-[0.9] font-extrabold tracking-tight whitespace-nowrap"
+        className="text-center font-display text-[clamp(1.25rem,8.5vw,9rem)] leading-[0.9] font-extrabold tracking-tight whitespace-nowrap"
         // Outline = 8-way text-shadow behind a background-coloured fill. (-webkit-text-stroke would
         // also trace the overlapping contours inside the variable font's glyphs.)
         style={{ color: "var(--color-ink)", textShadow: OUTLINE }}

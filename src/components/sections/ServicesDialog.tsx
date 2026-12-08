@@ -4,7 +4,7 @@
  * the dialog and calls requestBooking(id) so the booking form is pre-filled. Smooth scroll is
  * paused while open; the inner scroller carries data-lenis-prevent.
  */
-import { useEffect } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { CalendarCheckIcon } from "lucide-react";
 import { servicesSection, type Service } from "@/content/site";
 import { ResponsiveImage } from "@/components/media/ResponsiveImage";
@@ -15,12 +15,15 @@ import { requestBooking } from "@/lib/booking-intent";
 
 export interface ServicesDialogProps {
   service: Service | null;
+  /** Element that opened the dialog; focus returns here on close (controlled open has no Trigger). */
+  returnFocusRef?: RefObject<HTMLElement | null>;
   onClose: () => void;
 }
 
-export function ServicesDialog({ service, onClose }: ServicesDialogProps) {
+export function ServicesDialog({ service, onClose, returnFocusRef }: ServicesDialogProps) {
   const lenis = useSmoothScroll();
   const open = service !== null;
+  const bookedRef = useRef(false);
 
   useEffect(() => {
     if (!lenis) return;
@@ -32,6 +35,7 @@ export function ServicesDialog({ service, onClose }: ServicesDialogProps) {
   const book = () => {
     if (!service) return;
     const id = service.id;
+    bookedRef.current = true;
     onClose();
     // Let the dialog's scroll lock release first, then jump to the (pre-filled) booking form.
     window.setTimeout(() => requestBooking(id), 280);
@@ -40,6 +44,12 @@ export function ServicesDialog({ service, onClose }: ServicesDialogProps) {
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          // Booking jumps elsewhere on the page: don't pull focus (and scroll) back to the card.
+          if (bookedRef.current) bookedRef.current = false;
+          else returnFocusRef?.current?.focus({ preventScroll: true });
+        }}
         data-lenis-prevent
         className="max-h-[90dvh] gap-0 overflow-y-auto overscroll-contain rounded-4xl p-0 sm:max-w-3xl"
       >

@@ -4,7 +4,7 @@
  * (sheet) stays OUT of the initial bundle: Nav loads it on first open (and preloads it on
  * pointerenter / focus / touchstart of the trigger). Mounted already open.
  */
-import type { MouseEvent } from "react";
+import type { MouseEvent, RefObject } from "react";
 import { m } from "motion/react";
 import { MotionRoot } from "@/components/motion/MotionRoot";
 import { clinic, nav } from "@/content/site";
@@ -24,14 +24,32 @@ export interface NavMobileMenuProps {
   onOpenChange: (open: boolean) => void;
   active: string | null;
   goTo: (e: MouseEvent<HTMLAnchorElement>, href: string) => void;
+  /** Menu button; focus returns here on close unless a link scrolled the page. */
+  returnFocusRef: RefObject<HTMLElement | null>;
+  skipRefocusRef: RefObject<boolean>;
 }
 
-export default function NavMobileMenu({ open, onOpenChange, active, goTo }: NavMobileMenuProps) {
+export default function NavMobileMenu({
+  open,
+  onOpenChange,
+  active,
+  goTo,
+  returnFocusRef,
+  skipRefocusRef,
+}: NavMobileMenuProps) {
   return (
     <MotionRoot>
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
           side="right"
+          onCloseAutoFocus={(e) => {
+            if (skipRefocusRef.current) {
+              skipRefocusRef.current = false;
+              return;
+            }
+            e.preventDefault();
+            returnFocusRef.current?.focus({ preventScroll: true });
+          }}
           className="noise w-full max-w-none bg-porcelain bg-aurora sm:max-w-none"
         >
           <SheetTitle className="sr-only">{clinic.name} menu</SheetTitle>

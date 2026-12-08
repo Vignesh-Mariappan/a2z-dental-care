@@ -36,6 +36,8 @@ export default function Nav() {
   const [open, setOpen] = useState(false);
   const [menuLoaded, setMenuLoaded] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const skipRefocusRef = useRef(false);
   const [pill, setPill] = useState({ x: 0, w: 0, ready: false, animate: false });
 
   // Position the pill under the active desktop link (re-measured on resize / font load).
@@ -119,6 +121,7 @@ export default function Nav() {
       const target = document.getElementById(href.slice(1));
       if (!target) return;
       e.preventDefault();
+      skipRefocusRef.current = true;
       setOpen(false);
       window.setTimeout(() => {
         if (lenis) lenis.scrollTo(target, { offset: -NAV_OFFSET });
@@ -196,6 +199,7 @@ export default function Nav() {
           </Button>
 
           <Button
+            ref={menuButtonRef}
             variant="glass"
             size="icon"
             className="lg:hidden"
@@ -213,7 +217,14 @@ export default function Nav() {
             <MenuIcon className="size-5" aria-hidden="true" />
           </Button>
           {menuLoaded && (
-            <NavMobileMenu open={open} onOpenChange={setOpen} active={active} goTo={goTo} />
+            <NavMobileMenu
+              open={open}
+              onOpenChange={setOpen}
+              active={active}
+              goTo={goTo}
+              returnFocusRef={menuButtonRef}
+              skipRefocusRef={skipRefocusRef}
+            />
           )}
         </div>
       </nav>

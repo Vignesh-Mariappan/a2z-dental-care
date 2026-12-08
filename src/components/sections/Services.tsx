@@ -43,6 +43,7 @@ export default function Services() {
   const revealCard = useRef<((card: HTMLElement) => void) | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [dialogLoaded, setDialogLoaded] = useState(false);
+  const openerRef = useRef<HTMLElement | null>(null);
 
   useGsap(
     ({ gsap }) => {
@@ -177,7 +178,8 @@ export default function Services() {
                 key={s.id}
                 service={s}
                 index={i}
-                onOpen={(id) => {
+                onOpen={(id, trigger) => {
+                  openerRef.current = trigger;
                   setDialogLoaded(true);
                   setOpenId(id);
                 }}
@@ -218,7 +220,11 @@ export default function Services() {
       </div>
 
       {(selected || dialogLoaded) && (
-        <ServicesDialog service={selected} onClose={() => setOpenId(null)} />
+        <ServicesDialog
+          service={selected}
+          onClose={() => setOpenId(null)}
+          returnFocusRef={openerRef}
+        />
       )}
     </section>
   );

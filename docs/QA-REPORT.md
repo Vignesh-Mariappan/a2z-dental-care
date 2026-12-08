@@ -2,80 +2,78 @@
 
 Owner: seo-qa. Checked against PROMPT.md (NON-NEGOTIABLE RULES, SEO, ACCESSIBILITY, DELIVERABLES & ACCEPTANCE CRITERIA).
 
-**Status: Run 1b (pre-integration, 2026-12-08).** Sections were still being built by sections-a and sections-b. This report will be re-run after lead integrates and the defects below are fixed.
+**Status: Run 2 (final, post-integration, 2026-12-08).** Audited commit `01de9d7` (on top of `cbb4256 phase 1`).
 
-Run 1b re-checked the tree after the first fixes landed. The repo now passes `npm run typecheck`, `npm run lint` and `npm test` (D1 fixed). D3 and D4 are fixed, so Accessibility rose from 90 to 96. Initial JS fell from 316.5 KB to 271.8 KB gz but is still over budget. The OG image now uses Montserrat (D8 done).
+## How this run was produced
 
-How this run was produced:
-
-- The repo's `npm run build` was blocked by a TS5097 typecheck error in sections-b's files (D1). To audit anyway, the current tree was copied to a scratch folder, the four `.ts` import extensions were removed there, and `next build` was run. No repo files were changed for this.
-- Static audit: a script parses `out/index.html` (headings, landmarks, aria, NAP, meta, JSON-LD, JS gzip sizes, image candidates at 360px).
-- Initial JS is measured, as agreed with lead, as the gzip -9 sum of the **non-`nomodule`** `<script src>` files referenced by `out/index.html`. This matches the Phase 0 baseline of 146 KB. The `nomodule` polyfill is listed on its own line. Run 1 counted it, which is why Run 1 showed 316.5 KB and Run 1b showed 271.8 KB.
-- Lighthouse 13.7.0, mobile preset (412×823, DPR 1.75, simulated throttling), headless Chrome against `npx serve out`. Headless Chrome **did** work in this sandbox. Scores are the median of 3 runs (all 3 runs were identical).
+- **Build:** a fresh copy of the committed HEAD (`git archive HEAD`, with `node_modules` cloned via `cp -c -R`) built with `npm run build`, in a scratch folder. It produced six static routes: `/`, `/_not-found`, `/manifest.webmanifest`, `/og-image.png`, `/robots.txt` and `/sitemap.xml`.
+- **Static audit:** a script parses `out/index.html` and checks headings, landmarks, ARIA, NAP strings, meta tags, JSON-LD, gzipped JS and the image candidates chosen at 360px.
+- **Initial JS measure:** the gzip -9 sum of the **non-`nomodule`** `<script src>` files referenced by `out/index.html`, as agreed with lead. This matches the Phase 0 baseline of 146 KB. The `nomodule` polyfill is listed separately.
+- **Lighthouse:** version 13.7.0, headless Chrome, against `npx serve out`. Three configurations:
+  - mobile preset (412×823, DPR 1.75, simulated throttling)
+  - mobile at 360×780, DPR 3
+  - desktop preset at 1280×800
+- **Browser pass:** puppeteer-core with system Chrome:
+  - 360px (touch) and 1280px, each with and without `prefers-reduced-motion: reduce`
+  - a scroll through the whole page
+  - checks for visibly hidden content, the 3D canvas, Lenis, horizontal overflow and console output
+  - keyboard checks: skip link, dialogs, mobile sheet, FAQ, touch target sizes
+  - screenshots at 360 and 1280
+- Headless Chrome **works** in this sandbox. The Mach-port failure noted in LEAD-HANDOFF.md did not happen.
 
 ## 1. Scores and budgets
 
-| Metric | Budget (PROMPT.md) | Run 1 | Result |
+| Metric | Budget (PROMPT.md) | Run 2 (final) | Result |
 |---|---|---|---|
-| Lighthouse Performance (mobile) | ≥ 90 | 99 | PASS |
-| Lighthouse Accessibility | ≥ 95 | 96 (Run 1: 90) | PASS. D5 still open |
+| Lighthouse Performance (mobile 412) | ≥ 90 | 99 | PASS |
+| Lighthouse Accessibility | ≥ 95 | 100 | PASS |
 | Lighthouse Best Practices | ≥ 95 | 100 | PASS |
 | Lighthouse SEO | = 100 | 100 | PASS |
-| LCP | < 2.5 s | 2.0 s (element: hero `<img>` hero-smile-mobile-960.avif) | PASS, but see D7 |
-| CLS | < 0.05 | 0 | PASS |
-| TBT (lab proxy for INP) | INP < 200 ms | 0 ms | PASS (INP needs field data) |
-| FCP / Speed Index | n/a | 0.9 s / 2.3 s | n/a |
-| Initial JS, gzipped (non-`nomodule` scripts in `out/index.html`) | ≤ 180 KB | **233.3 KB** (12 scripts) | **FAIL** (D2; lead reports ~204 KB and falling) |
-| `nomodule` polyfill (not downloaded by modern browsers; reported separately) | n/a | 38.5 KB gz | n/a |
-| Largest image request at 360px (AVIF, DPR 1.75 / 2 / 3) | ≤ 70 KB | 47.3 KB (hero-smile-mobile-960.avif at DPR 3) | PASS |
-| Image transfer on first mobile load | ≤ 250 KB | 63.2 KB | PASS |
-| Total transfer on first mobile load | n/a | 701 KB (fonts 233 KB, see D6) | n/a |
-| Console errors | 0 | 0 (Lighthouse `errors-in-console`) | PASS |
+| Mobile 360 / DPR 3 (Perf / A11y / BP / SEO) | same | 100 / 100 / 100 / 100 | PASS |
+| Desktop 1280 (Perf / A11y / BP / SEO) | n/a | 100 / 100 / 100 / 100 | PASS |
+| LCP, mobile 412 | < 2.5 s | 2.0 s. LCP element is the hero `<img>` (hero-smile-mobile-960.avif) with `fetchpriority="high"`. Lighthouse's discovery checklist passes all 3 items | PASS |
+| LCP, mobile 360 / DPR 3 | < 2.5 s | 0.9 s. LCP element is the **H1** | PASS |
+| LCP, desktop 1280 | n/a | 0.3 s | PASS |
+| CLS | < 0.05 | 0 (all three configurations) | PASS |
+| TBT, the lab proxy for INP | INP < 200 ms | 0 ms on mobile; 20 ms on desktop, with the 3D tooth loaded | PASS (real INP needs field data) |
+| Initial JS, gzipped (non-`nomodule` scripts in `out/index.html`) | ≤ 180 KB | **174.9 KB** (9 scripts). Lead measured 175.4 KB with a different gzip level | PASS (5 KB headroom) |
+| `nomodule` polyfill (not downloaded by modern browsers) | n/a | 38.5 KB gz | n/a |
+| 3D (three / R3F) in the initial HTML | Lazy, after LCP | Not referenced or preloaded by `out/index.html`. The lazy chunk is 237.6 KB gz. On desktop it starts loading about 1.05 s after navigation, after LCP. On mobile and under reduced motion it never loads (no `<canvas>`) | PASS |
+| Largest image request at 360px | ≤ 70 KB | 47.5 KB (hero-smile-mobile-960.avif) | PASS |
+| Image transfer on first mobile load | ≤ 250 KB | 63.8 KB at 412; 72.7 KB at 360 / DPR 3 | PASS |
+| Fonts on first load | n/a | 2 latin woff2 files (Inter 47.6 KB, Montserrat 35.0 KB). **No latin-ext file is requested** at 412 or at 360 (D6 verified) | PASS |
+| Console errors | 0 | 0 errors in every Lighthouse run and every puppeteer pass, including dialog, sheet and FAQ interactions. One known **warning** on desktop only: `THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.` It comes from R3F internals and is recorded as a warning, not an error | PASS |
 
-A note on Lighthouse: the very first cold run scored Performance 75, with one 1.3 s "Unattributable" long task. The three runs after that all scored 99 with TBT 0 ms, so the first run is treated as cold-start noise. Re-check this after integration.
-
-### Initial JS breakdown (approximate)
-
-This comes from a source-map build of the scratch copy. Each chunk's gzip size is split across packages in proportion to their share of that chunk's original source, so the numbers are estimates.
-
-| Package | ≈ KB gz |
-|---|---|
-| next (framework + react-dom) | 130 (plus a 38.5 KB chunk with no map, likely framework) |
-| motion-dom + framer-motion (full `motion.*` components) | 34 + 8.5 |
-| zod (BookingForm) | 31 |
-| react-hook-form (BookingForm) | 16 |
-| tailwind-merge | 12 |
-| radix (dialog, accordion, dismissable-layer, focus-scope, …) | ≈ 13 |
-| lucide-react | 2.6 |
-| site.ts content | 3 |
+The default desktop preset in Lighthouse 13 also reports an experimental "agentic-browsing" category (score 50). It is outside PROMPT.md's budget and is included here for information only.
 
 ## 2. Acceptance checklist
 
-PASS = verified in this run · FAIL = defect logged · N/V = not verifiable here (reason given) · PENDING = re-check after integration.
+PASS = verified in this run · FAIL = open defect · N/V = not verifiable in this environment (reason given).
 
 ### Deliverables & acceptance criteria
 
 | Criterion | Status | Evidence / notes |
 |---|---|---|
-| `npm run build` outputs a static `out/` | PASS | D1 fixed. The build exports `/`, `/_not-found`, `/manifest.webmanifest`, `/og-image.png`, `/robots.txt` and `/sitemap.xml`, all marked ○ Static |
-| Lighthouse budget on mobile | PASS | Run 1b: 99 / 96 / 100 / 100 |
-| No image request > 70 KB at 360px | PASS | Max is 47.3 KB |
-| Image budgets: total first mobile load ≤ 250 KB | PASS | 63.2 KB |
-| Passes Google Rich Results Test (Dentist, FAQ) | N/V | Needs Google's online tool. JSON-LD parses and has the required properties. Run https://search.google.com/test/rich-results on the deployed URL. Note: since 2023 Google shows FAQ rich results only for well-known government and health sites, so FAQ markup may be valid but not displayed |
-| Zero console errors | PASS | Lighthouse found no console errors on load. Interactions (dialogs, form, carousels) not yet exercised: PENDING |
+| `npm run build` outputs a static `out/` deployable anywhere | PASS | All routes ○ Static. `og-image.png` is a real PNG, served as `image/png` |
+| `npm run typecheck`, `npm run lint`, `npm test` | PASS | Typecheck and lint pass. 33/33 tests pass (lead's verification on HEAD; seo-qa's own tests are included) |
+| Lighthouse budget on mobile | PASS | 99 / 100 / 100 / 100 at 412; 100 / 100 / 100 / 100 at 360 |
+| Image budgets (no request > 70 KB at 360px; first load ≤ 250 KB) | PASS | Max 47.5 KB; first load 63.8–72.7 KB |
+| Passes Google Rich Results Test (Dentist, FAQ) | N/V | Needs Google's online tool and a public URL. JSON-LD parses and has all the required Dentist and FAQPage properties. Since 2023, Google shows FAQ rich results only for well-known government and health sites, so the markup may be valid but not displayed |
+| Zero console errors | PASS | See §1. One known three.js deprecation warning |
 | No layout shift from fonts or images | PASS | CLS 0. next/font fallbacks are metric-matched. Every `<img>` has width and height |
-| Chrome, iOS Safari, Firefox, Samsung Internet at 360/768/1280/1920 | N/V | Only headless Chrome is available here. Needs manual testing on devices or BrowserStack |
-| README with setup / content / images / flags / form provider / TODOs | PENDING | Lead-owned |
+| Works on Chrome, iOS Safari, Firefox and Samsung Internet at 360/768/1280/1920 | Partial | Chrome checked at 360 and 1280 (screenshots look correct; no page-level horizontal scroll). iOS Safari, Firefox, Samsung Internet, 768 and 1920 are **N/V** here; they need real devices or BrowserStack |
+| README (setup, content, images, flags, form provider, TODOs) | Not audited | Lead-owned. Not part of this audit |
 
 ### Non-negotiable rules
 
 | Rule | Status | Notes |
 |---|---|---|
-| Only facts from CONTENT; unknowns are TODO/null | PASS (SEO layer) | JSON-LD/meta omit every null: no geo, no Sunday hours, no Google URL in sameAs, no rating. Visible copy review: PENDING |
-| Ratings live in `trust` | PASS | |
-| No AggregateRating / Review markup | PASS | Asserted in `src/lib/seo.test.ts` and checked in built HTML |
-| Every animation respects reduced motion | PENDING | Re-check after integration (emulate `prefers-reduced-motion: reduce`) |
-| Content visible before JS (no `opacity:0` in SSR) | PASS | No inline `opacity:0` or `visibility:hidden` in `out/index.html` |
+| Only facts from CONTENT; unknowns are TODO/null | PASS | JSON-LD and meta omit every null: no geo, no Sunday hours, no Google URL in sameAs, no rating. The rendered page shows only site.ts facts. Null links (Google reviews, "Leave us a review") are hidden. The clinic illustration's alt is "Illustration of a modern dental chair", so it no longer implies the real clinic |
+| Ratings live only in `trust` | PASS | |
+| No AggregateRating / Review markup | PASS | Asserted in `src/lib/seo.test.ts` and checked in the built HTML |
+| Every animation respects reduced motion | PASS | Under `prefers-reduced-motion: reduce` at 360 and 1280: Lenis is not started, no 3D canvas is created, the intro is marked done, the preloader is hidden, and no text, link or button is left below 0.5 effective opacity after a full scroll |
+| Content visible before JS | PASS | No inline `opacity:0` or `visibility:hidden` in `out/index.html` |
+| No AI or stock imagery presented as the clinic, doctors or results | PASS, with D11 | Photos are lifestyle only, with honest alt text. However, four photos and the desktop hero still show the image generator's sparkle watermark (D11) |
 | Fully static, no backend | PASS | |
 
 ### SEO (PROMPT.md › SEO)
@@ -84,65 +82,71 @@ PASS = verified in this run · FAIL = defect logged · N/V = not verifiable here
 |---|---|---|
 | metadataBase `https://www.a2zdentalcare.net` | PASS | |
 | Title + template | PASS | `A2Z Dental Care \| Best & Affordable Dental Clinic in Pallikaranai`, template `%s \| A2Z Dental Care` |
-| Description ≤ 155 chars, exact text | PASS | 155 chars. Lead dropped the trailing period from the PROMPT text, which was 156 chars |
+| Description ≤ 155 chars | PASS | 155 chars. Lead dropped the trailing period from the PROMPT.md text, which was 156 chars |
 | Keywords | PASS | All 13 phrases |
 | Canonical | PASS | `https://www.a2zdentalcare.net/` (trailing slash matches `trailingSlash: true`) |
 | robots index/follow, max-image-preview large | PASS | `robots: index, follow`. `googlebot` adds `max-image-preview:large, max-snippet:-1, max-video-preview:-1` |
-| Open Graph: website, en_IN, site_name, 1200×630 image | PASS | `og:image` = `/og-image.png`, served as `image/png` (verified with `curl -I`) |
+| Open Graph: website, en_IN, site_name, 1200×630 image | PASS | `og:image` = `https://www.a2zdentalcare.net/og-image.png` (PNG, 1200×630). It shows the logo, the headline and "400+ Google reviews", set in Montserrat (OFL fonts committed under `src/app/og-image.png/fonts/`, used at build time only, never shipped to the client) |
 | Twitter summary_large_image, site/creator @A2ZDentalCaree | PASS | |
-| favicon.ico, icon.svg, apple-touch-icon, manifest.webmanifest | PASS | All referenced files exist in `out/` |
+| favicon.ico, icon.svg, apple-touch-icon, manifest.webmanifest | PASS | All referenced files exist in `out/`. The manifest has id, scope, `lang: en-IN`, standalone display, and icons: svg, 192, 512 and maskable 512 |
 | theme-color `#2E7DBE` | PASS | |
 | `<html lang="en-IN">` | PASS | |
 | geo.region IN-TN, geo.placename | PASS | geo.position and ICBM are omitted until coordinates are confirmed (TODO) |
-| JSON-LD Dentist (all listed fields) | PASS | One `@graph`. `@type: ["Dentist","MedicalClinic"]` so that `availableService` and `medicalSpecialty` are valid schema.org properties. PostalAddress split exactly as specified. Two opening-hours slots, Mon–Sat. hasMap = directions URL until the place URL is known. sameAs has 4 links (Google is null). 6 areaServed places. 9 MedicalProcedure services |
+| JSON-LD Dentist with all listed fields | PASS | One `@graph`. `@type: ["Dentist","MedicalClinic"]` so that `availableService` and `medicalSpecialty` are valid schema.org properties. PostalAddress is split exactly as specified. Opening hours: two slots, Mon–Sat. `hasMap` uses the directions URL until the place URL is known. sameAs has 4 links (Google is null). 6 areaServed places. 9 MedicalProcedure services. Slogan, priceRange `₹`, currenciesAccepted INR, paymentAccepted |
 | Person per doctor; hasCredential BDS only for Dr. Mareeswari | PASS | 8 Person nodes, each with `worksFor` → `#dentist` |
 | WebSite, BreadcrumbList, FAQPage | PASS | Plus a WebPage node linking them. The breadcrumb has one item (Home) because the site is a single page |
 | FAQPage text = visible FAQ | PASS | Both render site.ts `faq` verbatim (8 Q&As). Asserted in tests |
-| sitemap.ts / robots.ts static-export compatible | PASS | `force-static`. `robots.txt` → sitemap URL. `sitemap.xml` → `/` + image |
+| sitemap.ts / robots.ts static-export compatible | PASS | `force-static`. `robots.txt` points to the sitemap. `sitemap.xml` lists `/` and the OG image |
 | Exactly one H1 | PASS | "Best Dental Clinic in Pallikaranai" |
-| H2s use keywords naturally | PASS (advisory) | 11 section H2s; 9 include a location keyword. "Our treatments and what patients love" (marquee) has none; "Loved by 400+ patients on Google" has none but is PROMPT-mandated. Footer column headings (Treatments/Hours/Contact/Follow us) are H2s |
+| H2s use the keywords naturally | PASS (advisory) | 9 of 11 section H2s include a location or dental keyword. No location keyword in: "Our treatments and what patients love" (marquee) and "Loved by 400+ patients on Google" (PROMPT-mandated). The footer column headings (Treatments, Hours, Contact, Follow us) are H2s; acceptable |
 | `<main>`, `<nav>`, `<section aria-labelledby>`, `<address>` | PASS | 1 `main#main`, 2 `nav`, 12 sections all labelled by existing ids, 2 `address` |
-| Descriptive alt text with location context | PASS | All 16 `<img>` have alt. The clinic illustration's alt is now "Illustration of a modern dental chair", so it no longer implies the real clinic |
-| NAP identical across page, footer and schema | PASS | Full address appears verbatim 3× in page text (both `<address>` elements and the footer), with no variants. Phone `+91 89395 96662` is identical in page, footer and JSON-LD `telephone`. Schema address parts equal site.ts |
+| Descriptive alt text with location context | PASS | All 16 `<img>` have alt, width and height |
+| NAP identical across page, footer and schema | PASS | The full address appears verbatim 3× in page text (both `<address>` elements and the footer), with no near-miss variants. Phone `+91 89395 96662` is identical in page, footer and JSON-LD `telephone`. Schema address parts equal site.ts |
 
 ### Accessibility (PROMPT.md › ACCESSIBILITY)
 
 | Item | Status | Notes |
 |---|---|---|
-| Skip-to-content link | PASS | Targets `#main`, which exists |
-| ARIA on carousels and dialogs | **FAIL** | D5 (reviews carousel list semantics) still open. Dialogs: PENDING |
-| No prohibited ARIA | PASS | D3 fixed |
-| Contrast AA | PASS | D4 fixed |
-| Keyboard support, visible focus, 44px targets, aria-live form errors, pause controls | PENDING | Manual keyboard pass after integration |
-| No duplicate ids; `target=_blank` has rel=noopener | PASS | |
+| Full keyboard support | **FAIL** (D9) | Tab order is logical: skip link, then CTAs, then rating badges, then marquee pause, then the services scroller, then cards. Dialogs and the sheet trap focus and close on Escape. But after closing, focus is not returned to the trigger (D9) |
+| Visible focus rings | PASS | 3px outline, or a ring via box-shadow, on every focused control sampled |
+| Skip-to-content link | PASS | First Tab stop, visible on focus, moves to `#main` |
+| ARIA on carousels and dialogs | PASS | Dialog is labelled ("Invisalign in Pallikaranai"); the carousel region has a roledescription. Lighthouse found no ARIA issues |
+| 44px minimum touch targets | PASS | 0 interactive elements under 44px at 360px |
+| `aria-live` form errors | PASS (static) | Not exercised through a full form submission in this run |
+| Pause controls on marquee and carousels | PASS | "Pause scrolling text" and carousel pause controls are present |
+| No meaning conveyed by colour alone | PASS | Open/closed badge uses text ("Closed · opens 5:30 PM") as well as the dot |
+| Contrast AA | PASS | Lighthouse color-contrast passes |
 
 ## 3. Defects
 
 | # | Severity | Defect | Owner | Status |
 |---|---|---|---|---|
-| D1 | Blocker | `npm run typecheck` / `npm run build` fail with TS5097: `src/lib/hours.ts`, `hours.test.ts`, `whatsapp.ts` and `whatsapp.test.ts` import with a `.ts` extension. Lead's `scripts/test-resolve.mjs` makes extensionless imports work under `npm test` | sections-b | **Fixed** (Run 1b) |
-| D2 | High | Initial JS is 233.3 KB gz excluding the nomodule polyfill (Run 1 counted it: 316.5 KB; budget 180). Main fixable parts: zod ≈ 31 + react-hook-form ≈ 16 from static imports in `BookingForm.tsx:7-9` (lazy-load the schema/resolver); full `motion.*` components ≈ 34–42 (move to `LazyMotion` + `m.*` in `MotionProvider`, a contract change for all sections). Even with both, about 240 KB remains, so the framework share needs another look | sections-b (zod/RHF), lead (motion) | **In progress**: LazyMotion with async domMax (`m.*` only); FAQ moved to native `<details>`; Radix Dialog/Sheet being lazy-loaded; flagged-off features stripped through `compiler.define` |
-| D3 | High (a11y) | `aria-prohibited-attr`: SplitText `aria: "auto"` puts `aria-label` on About's `<p data-about-words>` (`AboutMotion.tsx:23`). Fix: `aria: "none"`, or split an inner span | sections-a | **Fixed** (Run 1b): `aria: "none"` |
-| D4 | High (a11y) | `color-contrast`: About words start at opacity 0.18 (`AboutMotion.tsx:27`), which measures 1.43:1. Fix: tween color from an AA token, or keep opacity at 0.8 or higher | sections-a | **Fixed** (Run 1b): colour tween #5b6676 → #1a2436 |
-| D5 | Medium (a11y) | `list`: `ReviewsCarousel.tsx` `<li role="group">` breaks list semantics. Fix: move role/roledescription to an inner `<div>` | sections-b | Reported |
-| D6 | Medium (perf) | The ₹ glyph (U+20B9) is in Google Fonts' latin-ext range, so the page downloads latin-ext files for both Inter (83.6 KB) and Montserrat (66.9 KB), about 150 KB of extra font bytes. Fix: in `globals.css`, a `@font-face { font-family: "Rupee"; src: local("Roboto"), local("Noto Sans"), local("SF Pro Text"), local("Segoe UI"), local("Helvetica Neue"); unicode-range: U+20B9; }` placed first in the font stacks, so ₹ comes from a system font and latin-ext is never requested | lead | **Fix landed** (Rupee `@font-face` with local fonts, unicode-range U+20B9, first in --font-sans/--font-display). Verify in the final rerun that no latin-ext woff2 is requested at 360px |
-| D7 | Low (perf) | LCP element is the mobile hero image (`hero-smile-mobile-960.avif`, picked at DPR 1.75 because 720w < 721px), not the H1 as PROMPT.md intends. LCP is still 2.0 s. Options: `fetchpriority="high"` on the mobile hero `<img>` (HeroImage, lead), or a smaller visual hero on mobile so the H1 wins | lead / sections-a | **Fix landed**: HeroImage defaults to `fetchPriority="high"`. PROMPT allows this when the image is the LCP element. The 960w pick stays (47 KB, under budget) |
-| D8 | Low | OG image text used next/og's bundled Geist because Montserrat wasn't in the repo | seo-qa | **Done**: lead approved it. Montserrat-Bold.ttf, Montserrat-SemiBold.ttf and OFL.txt were downloaded from upstream (github.com/JulietaUla/Montserrat) into `src/app/og-image.png/fonts/`. They are read at build time only; nothing from `fonts/` appears in `out/` or the client bundle |
+| D1 | Blocker | TS5097 `.ts` import extensions broke typecheck and build | sections-b | **Fixed** (Run 1b) |
+| D2 | High | Initial JS over budget (Run 1: 316.5 KB including nomodule; Run 1b: 233.3 KB excluding it) | lead, sections-a, sections-b | **Fixed**: now 174.9 KB. Changes: LazyMotion with async domMax (`m.*`), lazy zod resolver, FAQ moved to native `<details>`, lazy Radix Dialog/Sheet, flagged-off features stripped through `compiler.define`. Headroom is only about 5 KB, so new dependencies need care |
+| D3 | High (a11y) | SplitText `aria-label` on About `<p>` | sections-a | **Fixed** (`aria: "none"`) |
+| D4 | High (a11y) | About words dimmed to opacity 0.18 (1.43:1 contrast) | sections-a | **Fixed** (colour tween instead) |
+| D5 | Medium (a11y) | ReviewsCarousel `<li role="group">` broke list semantics | sections-b | **Fixed** (Lighthouse a11y 100) |
+| D6 | Medium (perf) | ₹ (U+20B9) pulled in latin-ext font files (about 150 KB) | lead | **Fixed and verified**: "Rupee" local `@font-face`. No latin-ext requested at 412 or 360 |
+| D7 | Low (perf) | Mobile hero image is the LCP element, not the H1 | lead | **Fixed**: `fetchpriority="high"`. LCP is 2.0 s at 412 (image) and 0.9 s at 360 (H1) |
+| D8 | Low | OG image used the fallback font | seo-qa | **Done**: Montserrat Bold/SemiBold plus OFL.txt, build-time only |
+| D9 | Medium (a11y, WCAG 2.4.3) | After closing the Services dialog (360 and 1280) or the mobile nav sheet (360), focus goes to `<body>` instead of the trigger. Reproduced 2/2 times in each case. Both are lazy-loaded and opened through controlled `open` with no Radix Trigger, so Radix has nothing to restore focus to. Fix: `onCloseAutoFocus={(e) => { e.preventDefault(); triggerRef.current?.focus(); }}` in `ServicesDialog.tsx` and `NavMobileMenu.tsx` | sections-a | **Open**, reported |
+| D10 | Low (visual) | At 360px the footer outlined wordmark is clipped and reads "A2Z DENTAL CAR". `FooterBits.tsx:74` `clamp(2.25rem,9.5vw,9rem)` has a 36px floor, wider than the ~312px content box. Fix: e.g. `clamp(1.5rem,8vw,9rem)` | sections-b | **Open**, reported |
+| D11 | Medium (quality) | The image generator's four-point sparkle watermark is visible in the bottom-right corner of `hero-smile` (desktop 16:9 crop, visible on the 1280 hero), `family-kids`, `senior-smile`, `young-professional` and `about-care`. The mobile hero crop (`hero-smile-mobile`) is clean. Fix in `scripts/optimize-images.mjs`: a per-job `extract` that trims about 6% from the right and bottom edges before the aspect crop, or clean the raw PNGs, then run `npm run images` | lead | **Open**, reported |
 
 ## 4. Remaining clinic TODOs (from `clinicTodos` in site.ts)
 
 These are omitted from the page and the schema until the clinic confirms them:
 
 1. Sunday hours (must match the Google Business Profile exactly). Schema adds Sunday automatically once `hours.sunday` is set.
-2. Exact current Google rating. Never emitted as AggregateRating, even once known.
-3. Google Maps / reviews URL and "write a review" URL. Once set, `socials.google.href` joins `sameAs` and `clinic.maps.placeUrl` replaces the directions URL in `hasMap`.
+2. Exact current Google rating. It is never emitted as AggregateRating, even once known.
+3. Google Maps / reviews URL and "write a review" URL. Once set, `socials.google.href` joins `sameAs`, `clinic.maps.placeUrl` replaces the directions URL in `hasMap`, and the "Read all reviews on Google" and "Leave us a review" links appear.
 4. Verbatim Google review text (Krishna Hariharan, Akhil Jacob John, Sugashree) plus 3–5 more recent reviews.
 5. Qualifications and real photos for all doctors (only Dr. Mareeswari's BDS is confirmed). Each confirmed qualification adds `hasCredential` automatically.
 6. Confirm Dr. Mareeswari "previously practised in the UK" before using it.
-7. Map coordinates (lat/long). Setting `clinic.geo` adds `geo.position`, `ICBM` and JSON-LD `geo` automatically.
+7. Map coordinates (lat/long) from the Google Maps pin. Setting `clinic.geo` adds `geo.position`, `ICBM` and JSON-LD `geo` automatically.
 8. UPI / GPay acceptance. If yes, update `clinic.payment.schema`.
 9. Current consultation fee (₹300 per Practo).
-10. Real clinic photos (enables the gallery) and consented before/after photos.
+10. Real clinic photos (enables the gallery) and consented before/after photos (enables smile transformations).
 
 ## 5. How to reproduce
 
@@ -150,16 +154,25 @@ These are omitted from the page and the schema until the clinic confirms them:
 npm run typecheck && npm run lint && npm test
 npm run build
 npx serve out -l 4173            # in one terminal
+# mobile (default 412×823, DPR 1.75)
 npx lighthouse http://localhost:4173/ --form-factor=mobile \
   --only-categories=performance,accessibility,best-practices,seo \
   --chrome-flags="--headless=new" --view
+# mobile 360, DPR 3
+npx lighthouse http://localhost:4173/ --form-factor=mobile --screenEmulation.mobile \
+  --screenEmulation.width=360 --screenEmulation.height=780 --screenEmulation.deviceScaleFactor=3 \
+  --chrome-flags="--headless=new" --view
+# desktop 1280
+npx lighthouse http://localhost:4173/ --preset=desktop \
+  --screenEmulation.width=1280 --screenEmulation.height=800 --chrome-flags="--headless=new" --view
 curl -sI http://localhost:4173/og-image.png | grep -i content-type   # expect image/png
 ```
 
-If headless Chrome fails with Mach-port or sandbox errors, run the same commands from a normal macOS terminal, or use Chrome DevTools › Lighthouse (Mobile, Navigation) on `http://localhost:4173/`.
+If headless Chrome fails with Mach-port or sandbox errors on another machine, run the same commands from a normal macOS terminal, or use Chrome DevTools › Lighthouse on `http://localhost:4173/`.
 
 After deploying, also run:
 
 - Google Rich Results Test: https://search.google.com/test/rich-results (expect Local business / Dentist and FAQ detected, with no errors)
 - Schema Markup Validator: https://validator.schema.org/
 - Social previews: the Facebook Sharing Debugger and the X Card Validator should both show the 1200×630 OG image
+- Real-device checks on iOS Safari, Firefox and Samsung Internet at 360/768/1280/1920
