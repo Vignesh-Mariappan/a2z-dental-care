@@ -1,11 +1,19 @@
 /**
  * Why choose us (owner: sections-a). Server component: 6-card bento. The cards hydrate
  * individually (tilt, spotlight, icon draw-in). The "Budget-friendly" card is highlighted.
+ * Scroll animations added with GSAP ScrollTrigger for buttery smooth fade + slide on scroll.
  */
+"use client";
+
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { whyChooseUs } from "@/content/site";
 import { Reveal } from "@/components/motion/Reveal";
 import { SplitHeading } from "@/components/motion/SplitHeading";
 import { WhyChooseUsCard } from "./WhyChooseUsCard";
+
+gsap.registerPlugin(ScrollTrigger);
 
 /** Keyframes for the animated icons. Reduced motion is covered by the global safety net. */
 const ICON_CSS = `
@@ -35,6 +43,40 @@ const placement: Record<string, string> = {
 };
 
 export default function WhyChooseUs() {
+  const gridRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!gridRef.current) return;
+
+    const cards = gridRef.current.querySelectorAll("[data-wcu-card]");
+    if (cards.length === 0) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        cards,
+        {
+          y: 60,
+          opacity: 0,
+        },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.75,
+          stagger: 0.12,
+          ease: "back.out(1.3)",
+          scrollTrigger: {
+            trigger: gridRef.current!,
+            start: "top 80%",
+            end: "top 30%",
+            markers: false,
+          },
+        }
+      );
+    }, gridRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section
       id={whyChooseUs.id}
@@ -57,31 +99,31 @@ export default function WhyChooseUs() {
           </SplitHeading>
         </div>
 
-        <Reveal
-          as="div"
-          stagger={0.08}
+        <div
+          ref={gridRef}
           className="mt-12 grid gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3 lg:[perspective:1200px]"
         >
           {whyChooseUs.items.map((item) => (
-            <WhyChooseUsCard
-              key={item.id}
-              icon={item.icon}
-              title={item.title}
-              body={item.body}
-              highlight={item.highlight}
-              className={placement[item.id]}
-            >
-              {item.highlight && (
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-6 -right-2 -z-10 font-display text-[11rem] leading-none font-extrabold text-white/10 select-none"
-                >
-                  ₹
-                </span>
-              )}
-            </WhyChooseUsCard>
+            <div key={item.id} data-wcu-card>
+              <WhyChooseUsCard
+                icon={item.icon}
+                title={item.title}
+                body={item.body}
+                highlight={item.highlight}
+                className={placement[item.id]}
+              >
+                {item.highlight && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-6 -right-2 -z-10 font-display text-[11rem] leading-none font-extrabold text-white/10 select-none"
+                  >
+                    ₹
+                  </span>
+                )}
+              </WhyChooseUsCard>
+            </div>
           ))}
-        </Reveal>
+        </div>
       </div>
     </section>
   );

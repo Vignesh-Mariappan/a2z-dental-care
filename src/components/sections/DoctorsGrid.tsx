@@ -1,13 +1,18 @@
 "use client";
 /**
- * Specialty filter chips + doctor grid (client island). All doctors are rendered in the
- * static HTML ("All" is the default), so content is crawlable before JS.
+ * Specialty filter chips + doctor grid (client island) with scroll animations.
+ * All doctors are rendered in the static HTML ("All" is the default), so content is crawlable before JS.
+ * Scroll animations added with GSAP for smooth fade + slide on scroll when filtering.
  */
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { doctors, doctorsSection, type DoctorSpecialtyFilter } from "@/content/site";
 import { Reveal } from "@/components/motion/Reveal";
 import { cn } from "@/lib/utils";
 import DoctorsAvatar from "./DoctorsAvatar";
+
+gsap.registerPlugin(ScrollTrigger);
 
 type Filter = DoctorSpecialtyFilter | "all";
 
@@ -18,8 +23,41 @@ export default function DoctorsGrid() {
   const [filter, setFilter] = useState<Filter>("all");
   const [touched, setTouched] = useState(false);
   const labelId = useId();
+  const gridRef = useRef<HTMLUListElement>(null);
   const team = doctors.filter((d) => !d.featured);
   const shown = filter === "all" ? team : team.filter((d) => d.filter === filter);
+
+  useEffect(() => {
+    if (!gridRef.current || !touched) return;
+
+    const items = gridRef.current.querySelectorAll("li");
+    if (items.length === 0) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        items,
+        {
+          y: 50,
+          opacity: 0,
+        },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.6,
+          stagger: 0.08,
+          ease: "back.out(1.3)",
+          scrollTrigger: {
+            trigger: gridRef.current!,
+            start: "top 80%",
+            end: "top 30%",
+            markers: false,
+          },
+        }
+      );
+    }, gridRef);
+
+    return () => ctx.revert();
+  }, [filter, touched]);
 
   return (
     <div>
@@ -54,7 +92,7 @@ export default function DoctorsGrid() {
         {showing(shown.length)}
       </p>
 
-      <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul ref={gridRef} className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {shown.map((d, i) => (
           // `key` includes the filter so cards replay a short fade/scale-in when the filter changes
           // (CSS only; nothing is hidden in the initial static HTML).

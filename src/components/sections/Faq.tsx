@@ -1,14 +1,55 @@
 /**
- * FAQ (server component, zero JS). Native <details name="faq"> gives exclusive-open behaviour
+ * FAQ (server component with scroll animations). Native <details name="faq"> gives exclusive-open behaviour
  * and keeps every answer in the static HTML (closed content is hidden natively, no CLS) for
  * crawlers and FAQPage schema. Height animation is CSS-only and progressive: browsers without
- * ::details-content / interpolate-size simply toggle.
+ * ::details-content / interpolate-size simply toggle. Scroll animations added with GSAP for smooth fade + slide.
  */
+"use client";
+
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ChevronDown } from "lucide-react";
 import { faq, faqSection } from "@/content/site";
 import { Reveal } from "@/components/motion/Reveal";
 
+gsap.registerPlugin(ScrollTrigger);
+
 export default function Faq() {
+  const faqItemsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!faqItemsRef.current) return;
+
+    const items = faqItemsRef.current.querySelectorAll("details");
+    if (items.length === 0) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        items,
+        {
+          y: 40,
+          opacity: 0,
+        },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.6,
+          stagger: 0.08,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: faqItemsRef.current!,
+            start: "top 80%",
+            end: "top 30%",
+            markers: false,
+          },
+        }
+      );
+    }, faqItemsRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
     <section
       id={faqSection.id}
@@ -23,7 +64,7 @@ export default function Faq() {
           </h2>
         </Reveal>
 
-        <Reveal className="space-y-3">
+        <div ref={faqItemsRef} className="space-y-3">
           {faq.map((item) => (
             <details
               key={item.id}
@@ -40,7 +81,7 @@ export default function Faq() {
               <p className="pb-4 text-base leading-relaxed text-slate-text">{item.answer}</p>
             </details>
           ))}
-        </Reveal>
+        </div>
       </div>
     </section>
   );
