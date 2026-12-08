@@ -162,7 +162,7 @@ One component per section in `src/components/sections/`.
    - Supporting copy: "Expert specialists, gentle care and budget-friendly prices. Consultation from ₹300."
    - CTAs: "Book Appointment" (primary), "WhatsApp Us" (secondary); magnetic on desktop.
    - Rating badges directly under the CTAs: "★ 400+ Google reviews" and "5.0 on Practo · 99% recommend", each linking out. These are the most persuasive element above the fold, so give them design priority.
-   - Visual: the R3F glossy iridescent 3D tooth reacting to cursor (spring physics) and scroll, rotatable by mouse drag or touch (with inertia), layered with the `<HeroImage>` (art-directed `hero-image`) or an SVG composition. AVIF poster fallback on low-power devices (`hardwareConcurrency <= 4`, `saveData`) or reduced motion. LCP must be the H1 text, not the canvas.
+   - Visual: the R3F glossy iridescent 3D tooth reacting to cursor (spring physics) and scroll, rotatable by mouse drag or touch (with inertia), layered with the `<HeroImage>` (art-directed `hero-image`) or an SVG composition. AVIF poster fallback on constrained devices (`saveData`, `deviceMemory <= 1`), no WebGL, or reduced motion. Do NOT gate on `hardwareConcurrency`: WebKit caps it at 2 on iOS, so a cores rule shows every iPhone the poster. A tap spins the tooth once. LCP must be the H1 text, not the canvas.
    - Aurora / gradient-mesh background in brand blues and teal.
 4. **Stats band:** animated count-up counters (once in view): 400+ Google reviews · 18+ years experience · 8 specialists · ₹300 consultation. Only these real numbers.
 5. **Trust marquee:** seamless infinite marquee of service names (pauses on hover), plus a second row of "Patients love" chips moving the opposite direction.

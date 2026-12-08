@@ -261,6 +261,8 @@ interface DragState {
 
 const MAX_PITCH = 1.1; // radians
 const DRAG_SPEED = 0.012; // radians per CSS pixel
+const TAP_SPIN = 22; // radians/s fling from a tap: ≈ one full turn (22 / 3.5 decay ≈ 2π)
+const TAP_SLOP = 8; // px a finger may wander and still count as a tap
 
 function Tooth({ onReady, dragRef }: { onReady?: () => void; dragRef: RefObject<DragState> }) {
   const group = useRef<Group>(null);
@@ -345,8 +347,11 @@ export default function HeroTooth({ className, onReady }: HeroToothProps) {
   const wrap = useRef<HTMLDivElement>(null);
   const [onScreen, setOnScreen] = useState(true);
   const [grabbing, setGrabbing] = useState(false);
+  // Touch screens: slightly lower DPR cap (high-DPI phones, small canvas, battery).
+  const [coarse] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const drag = useRef<DragState>({ active: false, yaw: 0, pitch: 0, vYaw: 0, vPitch: 0 });
   const last = useRef({ x: 0, y: 0, t: 0 });
+  const start = useRef({ x: 0, y: 0, t: 0 });
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -354,6 +359,7 @@ export default function HeroTooth({ className, onReady }: HeroToothProps) {
     drag.current.active = true;
     drag.current.vYaw = drag.current.vPitch = 0;
     last.current = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+    start.current = { ...last.current };
     setGrabbing(true);
   };
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -370,8 +376,15 @@ export default function HeroTooth({ className, onReady }: HeroToothProps) {
   };
   const onPointerEnd = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (!drag.current.active) return;
-    // A pause before release means no fling.
-    if (e.timeStamp - last.current.t > 80) drag.current.vYaw = drag.current.vPitch = 0;
+    const moved = Math.hypot(e.clientX - start.current.x, e.clientY - start.current.y);
+    if (e.type === "pointerup" && moved < TAP_SLOP && e.timeStamp - start.current.t < 400) {
+      // A tap (common on phones, where people expect the tooth to respond): spin it once.
+      drag.current.vYaw = TAP_SPIN;
+      drag.current.vPitch = 0;
+    } else if (e.timeStamp - last.current.t > 80) {
+      // A pause before release means no fling.
+      drag.current.vYaw = drag.current.vPitch = 0;
+    }
     drag.current.active = false;
     setGrabbing(false);
   };
@@ -394,7 +407,9 @@ export default function HeroTooth({ className, onReady }: HeroToothProps) {
       data-cursor="hover"
       className={cn(
         className,
-        "touch-none select-none",
+        // pan-y: on touch, a horizontal swipe rotates the tooth while a vertical swipe still
+        // scrolls the page (the browser then sends pointercancel). touch-none trapped scrolling.
+        "touch-pan-y select-none",
         // Native grab cursor only when the custom cursor isn't drawn (it hides the native one).
         grabbing
           ? "[html:not([data-cursor=on])_&]:cursor-grabbing"
@@ -407,7 +422,7 @@ export default function HeroTooth({ className, onReady }: HeroToothProps) {
     >
       <Canvas
         frameloop={onScreen ? "always" : "never"}
-        dpr={[1, 1.75]}
+        dpr={[1, coarse ? 1.5 : 1.75]}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         // 3.2-unit-tall tooth fills ~88% of the frame height, like the poster.
         camera={{ position: [0, 0, 6.9], fov: 30 }}

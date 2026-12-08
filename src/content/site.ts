@@ -349,6 +349,8 @@ export const photos = {
 export const hero = {
   id: sectionIds.hero,
   eyebrow: "Specialist dental clinic · Pallikaranai, Chennai",
+  /** Mobile (<640px) eyebrow: the H1 already names the locality, so don't repeat it. */
+  eyebrowShort: "Specialist dental clinic",
   /** The page's ONLY H1. SEO-critical; LCP element. */
   h1: "Best Dental Clinic in Pallikaranai",
   subline: "Exceptional Dentistry. Extraordinary Smiles.",
@@ -359,11 +361,14 @@ export const hero = {
   badges: {
     google: {
       label: "400+ Google reviews",
+      /** Mobile (<640px): both badges must fit on one row at 360px. */
+      shortLabel: "400+ on Google",
       /** Falls back to the reviews section until the Google URL is confirmed. */
       href: `#${sectionIds.reviews}`,
     },
     practo: {
       label: "5.0 on Practo · 99% recommend",
+      shortLabel: "5.0 on Practo",
       href: "https://www.practo.com/chennai/clinic/a2z-dental-care-pallikaranai",
     },
   },
