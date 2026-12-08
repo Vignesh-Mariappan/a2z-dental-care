@@ -2,7 +2,7 @@
  * Metadata + JSON-LD builders (PROMPT.md › SEO). Owner: seo-qa.
  *
  * layout.tsx does `export const metadata = siteMetadata`, `export const viewport = siteViewport`
- * and renders <JsonLd /> (one @graph built by `buildJsonLd()`) in <head>.
+ * and renders <JsonLd /> (one @graph built by `buildJsonLd()`) first in <body>.
  *
  * Rules:
  *  - Every value comes from `src/content/site.ts`. Unknown facts there are `null`: the matching
@@ -12,16 +12,7 @@
  *    business as spam. Ratings are visible text + links only.
  */
 import type { Metadata, Viewport } from "next";
-import {
-  clinic,
-  doctors,
-  faq,
-  hours,
-  seo,
-  services,
-  socials,
-  type Weekday,
-} from "@/content/site";
+import { clinic, doctors, faq, hours, seo, services, socials, type Weekday } from "@/content/site";
 
 /* ────────────────────────────────────────────────────────────────────────────
  * Shared constants
@@ -278,7 +269,8 @@ function doctorNodes(): JsonLdNode[] {
     "@type": "Person",
     "@id": SCHEMA_IDS.doctor(doctor.id),
     name: doctor.name,
-    jobTitle: doctor.role === "Specialist" ? doctor.specialty : `${doctor.role}, ${doctor.specialty}`,
+    jobTitle:
+      doctor.role === "Specialist" ? doctor.specialty : `${doctor.role}, ${doctor.specialty}`,
     worksFor: { "@id": SCHEMA_IDS.dentist },
     // Only confirmed qualifications (site.ts: Dr. Mareeswari's BDS). null → omitted.
     ...(doctor.qualifications && {

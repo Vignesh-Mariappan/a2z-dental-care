@@ -35,11 +35,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       // The boot script sets data-intro / data-cursor on <html> before React hydrates.
       suppressHydrationWarning
     >
-      <head>
+      {/* No React-rendered nodes in <head>: hosts that inject markup there (Netlify adds a "\n<!-- … -->"
+          after <meta charset>) would break hydration (React #418). First in <body> still runs before paint. */}
+      <body className="min-h-dvh overflow-x-clip">
         <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
         <JsonLd />
-      </head>
-      <body className="min-h-dvh overflow-x-clip">
         <a
           href="#main"
           className="sr-only z-[110] rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-4 focus:left-4"

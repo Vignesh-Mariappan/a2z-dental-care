@@ -1,7 +1,7 @@
 /**
  * Preloader ⇄ page intro contract. Owner: lead.
  *
- * 1. layout.tsx inlines INTRO_BOOT_SCRIPT in <head>. Before first paint it sets
+ * 1. layout.tsx inlines INTRO_BOOT_SCRIPT first in <body>. Before first paint it sets
  *    <html data-intro="pending"> on the first visit of a session (sessionStorage) when motion is
  *    allowed, otherwise data-intro="done". CSS shows the preloader overlay only while pending.
  * 2. The Preloader (brand) plays the logo assembly (≤ 1.2s) and then calls `markIntroDone()`.
