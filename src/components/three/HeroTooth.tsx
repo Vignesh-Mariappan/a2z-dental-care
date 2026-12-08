@@ -3,8 +3,9 @@
  * The ONE hero 3D element (owner: brand): a glossy, iridescent tooth in the brand blue → teal →
  * green gradient whose silhouette matches the poster (and echoes the logo mark). Geometry is built
  * procedurally (no model download, no network): the outline is "inflated" into a smooth pillow.
- * Drag (mouse or touch) to rotate it, with inertia; otherwise it leans toward the cursor with
- * spring physics and turns with page scroll.
+ * It turns slowly and continuously on its own (one revolution every ~22 s). Drag (mouse or touch)
+ * to rotate it, with inertia; the idle turn eases out while dragging and back in afterwards.
+ * It also leans toward the cursor with spring physics and turns with page scroll.
  *
  * ONLY ever loaded through HeroToothLoader via next/dynamic (ssr: false), after LCP, on idle, so
  * three.js / R3F never enter the initial bundle. Renders only while on screen; DPR capped.
@@ -263,6 +264,8 @@ const MAX_PITCH = 1.1; // radians
 const DRAG_SPEED = 0.012; // radians per CSS pixel
 const TAP_SPIN = 22; // radians/s fling from a tap: ≈ one full turn (22 / 3.5 decay ≈ 2π)
 const TAP_SLOP = 8; // px a finger may wander and still count as a tap
+const AUTO_SPIN = (Math.PI * 2) / 22; // idle turn, radians/s: one slow revolution every 22 s
+const AUTO_EASE = 1.2; // 1/s: how quickly the idle turn fades out on grab and back in on release
 
 function Tooth({ onReady, dragRef }: { onReady?: () => void; dragRef: RefObject<DragState> }) {
   const group = useRef<Group>(null);
@@ -294,6 +297,8 @@ function Tooth({ onReady, dragRef }: { onReady?: () => void; dragRef: RefObject<
   // Pointer target (normalised −1…1 over the viewport) and spring state.
   const pointer = useRef({ x: 0, y: 0 });
   const spring = useRef({ rx: 0, ry: 0, vx: 0, vy: 0, ready: false });
+  // Idle turn: accumulated angle and its current speed (eased, never jumps).
+  const auto = useRef({ angle: 0, speed: 0 });
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -319,16 +324,22 @@ function Tooth({ onReady, dragRef }: { onReady?: () => void; dragRef: RefObject<
       d.yaw += d.vYaw * dt;
       d.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, d.pitch + d.vPitch * dt));
     }
-    // Damped spring (stiffness 38, damping 8) toward the dragged rotation, plus a subtle lean
-    // toward the cursor (off while dragging) and a scroll-driven turn.
+    // Idle turn: speed eases toward 0 while dragging or flinging, and back to AUTO_SPIN after.
+    const a = auto.current;
+    const flinging = Math.abs(d.vYaw) > AUTO_SPIN;
+    const target = d.active || flinging ? 0 : AUTO_SPIN;
+    a.speed += (target - a.speed) * (1 - Math.exp(-AUTO_EASE * dt));
+    a.angle += a.speed * dt;
+    // Damped spring (stiffness 38, damping 8) toward the dragged rotation plus the idle turn, a
+    // subtle lean toward the cursor (off while dragging) and a scroll-driven turn.
     const lean = d.active ? 0 : 1;
     const tx = d.pitch + pointer.current.y * 0.25 * lean + scroll * 0.2;
-    const ty = d.yaw + pointer.current.x * 0.45 * lean + scroll * 1.6;
+    const ty = d.yaw + a.angle + pointer.current.x * 0.45 * lean + scroll * 1.6;
     s.vx += ((tx - s.rx) * 38 - s.vx * 8) * dt;
     s.vy += ((ty - s.ry) * 38 - s.vy * 8) * dt;
     s.rx += s.vx * dt;
     s.ry += s.vy * dt;
-    g.rotation.set(s.rx, s.ry + Math.sin(t * 0.35) * 0.18, Math.sin(t * 0.5) * 0.05);
+    g.rotation.set(s.rx, s.ry, Math.sin(t * 0.5) * 0.05);
     g.position.y = Math.sin(t * 0.8) * 0.05 - scroll * 0.2;
     if (!s.ready) {
       s.ready = true;

@@ -83,12 +83,12 @@ export default function Hero() {
           </p>
 
           {/* H1 capped at ~6.2em (always 3 lines) so the 3D tooth sits on the light background beside it */}
-          <div className="mt-4 flex items-center gap-2 sm:mt-3 sm:gap-6">
+          <div className="mt-5 flex items-center gap-2 sm:mt-3 sm:gap-6">
             <SplitHeading
               as="h1"
               intro
               id={`${hero.id}-heading`}
-              className="max-w-[6.2em] shrink-0 text-display font-extrabold text-ink"
+              className="max-w-[6.2em] shrink-0 text-display leading-[1.1] font-extrabold text-ink sm:leading-(--text-display--line-height)"
             >
               {hero.h1}
             </SplitHeading>
@@ -101,22 +101,39 @@ export default function Hero() {
           <p className="mt-3 hidden text-gradient-brand font-display text-h3 font-bold sm:block">
             {hero.subline}
           </p>
-          <p className="mt-4 max-w-md text-lead text-pretty text-slate-text sm:mt-3">{hero.body}</p>
+          <p className="mt-5 max-w-md text-lead leading-relaxed text-pretty text-slate-text sm:mt-3 sm:leading-(--text-lead--line-height)">
+            {hero.body}
+          </p>
 
-          <div className="mt-8 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:items-center">
+          {/* Phones: both CTAs side by side at the 44px touch size; ≥640px: full-size pills. */}
+          <div className="mt-8 grid grid-cols-2 gap-2.5 sm:mt-6 sm:flex sm:items-center sm:gap-3">
             <Magnetic className="w-full sm:w-auto">
-              <Button asChild variant="brand" size="lg" className="cta-attract w-full sm:w-auto">
+              <Button
+                asChild
+                variant="brand"
+                size="lg"
+                className="cta-attract h-11 w-full px-3 text-sm has-[>svg]:px-3 max-[359px]:px-2 max-[359px]:text-[0.8125rem] sm:h-13 sm:w-auto sm:px-7 sm:text-base sm:has-[>svg]:px-6"
+              >
                 <a href={hero.primaryCta.href}>
                   <span data-cta-shine aria-hidden="true" />
                   <span className="relative">{hero.primaryCta.label}</span>
-                  <ArrowRightIcon data-cta-arrow className="relative" aria-hidden="true" />
+                  <ArrowRightIcon
+                    data-cta-arrow
+                    className="relative hidden sm:block"
+                    aria-hidden="true"
+                  />
                 </a>
               </Button>
             </Magnetic>
             <Magnetic className="w-full sm:w-auto">
-              <Button asChild variant="whatsapp" size="lg" className="w-full sm:w-auto">
+              <Button
+                asChild
+                variant="whatsapp"
+                size="lg"
+                className="h-11 w-full gap-1.5 px-3 text-sm has-[>svg]:px-3 max-[359px]:px-2 max-[359px]:text-[0.8125rem] max-[359px]:has-[>svg]:px-2 sm:h-13 sm:w-auto sm:gap-2 sm:px-7 sm:text-base sm:has-[>svg]:px-6"
+              >
                 <a href={hero.secondaryCta.href} target="_blank" rel="noopener noreferrer">
-                  <MessageCircleIcon aria-hidden="true" />
+                  <MessageCircleIcon className="size-4 sm:size-5" aria-hidden="true" />
                   {hero.secondaryCta.label}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
@@ -126,7 +143,7 @@ export default function Hero() {
 
           {/* Rating badges: the most persuasive element above the fold */}
           <ul
-            className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:flex sm:flex-wrap sm:gap-3"
+            className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-5 sm:flex sm:flex-wrap sm:gap-3"
             aria-label="Patient ratings"
           >
             <li>
@@ -149,7 +166,7 @@ export default function Hero() {
 
       {/* Visual: photo. In-flow card on small screens; on lg it fills the right 55–62% of the hero,
           cropped so the face stays clear of the headline and tooth. */}
-      <div className="relative container-site -mt-2 pb-10 lg:static lg:mt-0 lg:max-w-none lg:p-0">
+      <div className="relative container-site pb-10 lg:static lg:mt-0 lg:max-w-none lg:p-0">
         <div className="relative lg:static">
           <div className="relative aspect-[4/5] overflow-hidden rounded-5xl shadow-glow md:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:left-[45%] lg:-z-10 lg:aspect-auto lg:rounded-none lg:[mask-image:linear-gradient(90deg,transparent,#000_35%)] lg:shadow-none xl:left-[38%]">
             <HeroImage
