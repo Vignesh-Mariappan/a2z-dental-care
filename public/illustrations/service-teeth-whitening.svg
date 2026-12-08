@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="teeth whitening (placeholder)">
+  <!-- PLACEHOLDER (owner: brand): replace with the final illustration. -->
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EEF6FB"/><stop offset=".55" stop-color="#F6EEF7"/><stop offset="1" stop-color="#EAF8F1"/></linearGradient>
+  <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5DB6E8"/><stop offset="1" stop-color="#2E7DBE"/></linearGradient>
+  <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CC27A"/><stop offset="1" stop-color="#3C9C58"/></linearGradient></defs>
+  <rect width="480" height="360" rx="32" fill="url(#g)"/>
+  <g transform="translate(180 110)"><path fill="url(#c)" d="M0 60 C-6 20 20 0 50 4 C62 6 66 12 70 16 C80 4 112 2 118 26 C122 42 118 54 120 60 Z"/><path fill="url(#r)" d="M6 76 H114 C112 104 104 128 94 140 C86 124 76 104 60 104 C44 104 34 124 26 140 C16 128 8 104 6 76 Z"/></g>
+</svg>

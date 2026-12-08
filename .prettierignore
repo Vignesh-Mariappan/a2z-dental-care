@@ -1,0 +1,10 @@
+.next
+out
+node_modules
+public
+raw
+package-lock.json
+src/content/images.generated.ts
+
+# Docs: never reformat hand-written markdown (source of truth / team rules)
+*.md

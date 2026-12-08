@@ -1,0 +1,360 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Dark-mode variant is opt-in per section (`.dark` / `data-theme="dark"`), never OS-driven:
+   the site is light-first with deliberate dark contrast sections. */
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+@custom-variant reduced-motion (@media (prefers-reduced-motion: reduce));
+@custom-variant fine-pointer (@media (hover: hover) and (pointer: fine));
+
+/* ==========================================================================
+   DESIGN TOKENS: "Clinical Futurism" (PROMPT.md › DESIGN DIRECTION)
+   Logo colours are for gradients, fills and decoration. Text and solid buttons use the
+   `*-ink` / `*-700` shades, which are tuned to pass WCAG AA on porcelain/white.
+   ========================================================================== */
+@theme {
+  /* Base */
+  --color-porcelain: #f7fafc;
+  --color-ink: #0b1220;
+  --color-ink-soft: #1a2436;
+  --color-charcoal: #3a3a3a;
+  --color-slate-text: #4a5568; /* body copy on light: 7.2:1 on porcelain */
+
+  /* Primary: logo blue → aqua → electric teal */
+  --color-brand-blue: #2e7dbe; /* logo; 4.4:1 on white, so large text / decoration only */
+  --color-brand-blue-700: #1d67a5; /* text + solid buttons: 5.9:1 on white */
+  --color-brand-blue-900: #0f3f6b;
+  --color-aqua: #5db6e8;
+  --color-teal: #00c2cb; /* on ink only (8.5:1); never as text on light */
+  --color-teal-ink: #00747a; /* teal text on light: 5.6:1 */
+
+  /* Secondary: logo greens (health, success) */
+  --color-leaf: #3c9c58; /* logo; decoration */
+  --color-leaf-light: #5cc27a;
+  --color-leaf-ink: #26703c; /* text / success on light: 6.1:1 */
+
+  /* Accent: logo red, use sparingly ("2", key badges, live "Open now" dot) */
+  --color-signal: #c9302c; /* 5.3:1 on white */
+  --color-signal-soft: #fde8e7;
+
+  /* Iridescent enamel-pearl */
+  --color-pearl: #eef6fb;
+  --color-pearl-pink: #f6eef7;
+  --color-pearl-mint: #eaf8f1;
+
+  /* Gradients */
+  --gradient-brand: linear-gradient(120deg, #2e7dbe 0%, #5db6e8 55%, #00c2cb 100%);
+  --gradient-leaf: linear-gradient(180deg, #5cc27a 0%, #3c9c58 100%);
+  --gradient-pearl: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #eef6fb 30%,
+    #f6eef7 55%,
+    #eaf8f1 80%,
+    #ffffff 100%
+  );
+  --gradient-aurora:
+    radial-gradient(60% 50% at 15% 20%, rgb(93 182 232 / 0.45) 0%, transparent 70%),
+    radial-gradient(50% 45% at 85% 15%, rgb(0 194 203 / 0.3) 0%, transparent 70%),
+    radial-gradient(55% 50% at 60% 85%, rgb(46 125 190 / 0.28) 0%, transparent 70%);
+
+  /* Typography (next/font variables are set on <html> in layout.tsx) */
+  --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Fluid type scale: 360px → 1440px */
+  --text-display: clamp(2.5rem, 1.6rem + 4.2vw, 5.25rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.035em;
+  --text-h2: clamp(1.875rem, 1.35rem + 2.4vw, 3.5rem);
+  --text-h2--line-height: 1.08;
+  --text-h2--letter-spacing: -0.025em;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);
+  --text-h3--line-height: 1.2;
+  --text-lead: clamp(1.0625rem, 0.98rem + 0.4vw, 1.3125rem);
+  --text-lead--line-height: 1.55;
+  --text-eyebrow: 0.8125rem;
+  --text-eyebrow--letter-spacing: 0.18em;
+
+  /* Surfaces */
+  --radius-4xl: 2rem;
+  --radius-5xl: 2.5rem;
+  --shadow-glass:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.6), 0 1px 2px rgb(11 18 32 / 0.04),
+    0 12px 40px -12px rgb(46 125 190 / 0.18);
+  --shadow-glow: 0 0 0 1px rgb(93 182 232 / 0.25), 0 20px 60px -20px rgb(0 194 203 / 0.45);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+  --animate-marquee-reverse: marquee var(--marquee-duration, 40s) linear infinite reverse;
+  --animate-aurora: aurora 18s ease-in-out infinite alternate;
+
+  /* Layout */
+  --spacing-section: clamp(4.5rem, 3rem + 6vw, 9rem);
+  --container-site: 80rem;
+  --breakpoint-3xl: 120rem;
+
+  @keyframes marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+  @keyframes aurora {
+    from {
+      transform: translate3d(-4%, -2%, 0) scale(1);
+    }
+    to {
+      transform: translate3d(4%, 3%, 0) scale(1.08);
+    }
+  }
+}
+
+/* ==========================================================================
+   shadcn/ui semantic tokens, mapped onto the brand palette
+   ========================================================================== */
+:root {
+  --radius: 1rem;
+  --background: #f7fafc;
+  --foreground: #0b1220;
+  --card: #ffffff;
+  --card-foreground: #0b1220;
+  --popover: #ffffff;
+  --popover-foreground: #0b1220;
+  --primary: #1d67a5;
+  --primary-foreground: #ffffff;
+  --secondary: #eaf8f1;
+  --secondary-foreground: #26703c;
+  --muted: #eef3f8;
+  --muted-foreground: #4a5568;
+  --accent: #e6f3fb;
+  --accent-foreground: #0f3f6b;
+  --destructive: #c9302c;
+  --border: rgb(11 18 32 / 0.1);
+  --input: rgb(11 18 32 / 0.16);
+  --ring: #1d67a5;
+}
+
+.dark,
+[data-theme="dark"] {
+  --background: #0b1220;
+  --foreground: #f7fafc;
+  --card: #111a2c;
+  --card-foreground: #f7fafc;
+  --popover: #111a2c;
+  --popover-foreground: #f7fafc;
+  --primary: #5db6e8;
+  --primary-foreground: #0b1220;
+  --secondary: #16301f;
+  --secondary-foreground: #a8e6bb;
+  --muted: #16213a;
+  --muted-foreground: #b4c0d3;
+  --accent: #16294a;
+  --accent-foreground: #d6ecfa;
+  --destructive: #ff6b66;
+  --border: rgb(255 255 255 / 0.12);
+  --input: rgb(255 255 255 / 0.18);
+  --ring: #00c2cb;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5.5rem; /* sticky nav height for anchor jumps */
+  }
+  html:not(.lenis) {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-balance;
+  }
+  p {
+    @apply text-pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ring);
+    outline-offset: 3px;
+    border-radius: 0.5rem;
+  }
+  ::selection {
+    background: rgb(93 182 232 / 0.35);
+  }
+
+  /* Lenis recommended styles */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis:not(.lenis-autoToggle).lenis-stopped {
+    overflow: clip;
+  }
+  .lenis [data-lenis-prevent],
+  .lenis [data-lenis-prevent-wheel],
+  .lenis [data-lenis-prevent-touch] {
+    overscroll-behavior: contain;
+  }
+  .lenis.lenis-smooth iframe {
+    pointer-events: none;
+  }
+
+  /* Hide the native cursor only once the custom cursor has mounted (fine pointers only). */
+  html[data-cursor="on"],
+  html[data-cursor="on"] a,
+  html[data-cursor="on"] button {
+    cursor: none;
+  }
+}
+
+/* Global reduced-motion safety net: primitives already branch on this,
+   this catches any stray CSS animation/transition. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   Utilities
+   ========================================================================== */
+@utility container-site {
+  width: 100%;
+  max-width: var(--container-site);
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+}
+
+@utility section-y {
+  padding-block: var(--spacing-section);
+}
+
+@utility text-gradient-brand {
+  background-image: linear-gradient(120deg, #1d67a5 0%, #2e7dbe 45%, #00939a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Glassmorphism card: backdrop blur, 1px hairline, inner glow */
+@utility glass {
+  background: rgb(255 255 255 / 0.62);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+}
+@utility glass-dark {
+  background: rgb(17 26 44 / 0.55);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.08),
+    0 20px 60px -20px rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* Subtle film-grain noise. Apply to a positioned container. */
+@utility noise {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@utility bg-aurora {
+  background-image: var(--gradient-aurora);
+}
+
+@utility bg-dot-grid {
+  background-image: radial-gradient(rgb(46 125 190 / 0.18) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@utility eyebrow {
+  font-family: var(--font-display);
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  letter-spacing: var(--text-eyebrow--letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-brand-blue-700);
+}
+
+/* 44px minimum touch target (PROMPT.md › ACCESSIBILITY) */
+@utility tap-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* SplitText mask lines (used by <SplitHeading>) */
+@utility split-mask {
+  overflow: clip;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+}
+
+/* ==========================================================================
+   Intro / preloader (contract: src/components/motion/intro.ts)
+   The overlay exists in the static HTML but is shown only while <html data-intro="pending">,
+   which the inline boot script sets before first paint on the first visit of a session.
+   ========================================================================== */
+[data-preloader] {
+  display: none;
+}
+html[data-intro="pending"] [data-preloader] {
+  display: flex;
+}
