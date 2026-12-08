@@ -3,9 +3,10 @@
  * The ONE hero 3D element (owner: brand): a glossy, iridescent tooth in the brand blue → teal →
  * green gradient whose silhouette matches the poster (and echoes the logo mark). Geometry is built
  * procedurally (no model download, no network): the outline is "inflated" into a smooth pillow.
- * It turns slowly and continuously on its own (one revolution every ~22 s). Drag (mouse or touch)
- * to rotate it, with inertia; the idle turn eases out while dragging and back in afterwards.
- * It also leans toward the cursor with spring physics and turns with page scroll.
+ * Idle, it swings gently side to side (±35°, one cycle every ~9 s) so it always reads as a solid
+ * 3D tooth and never turns edge-on into a sliver. Drag (mouse or touch) to rotate it freely, with
+ * inertia; the swing eases out while dragging and back in afterwards. It also leans toward the
+ * cursor with spring physics and turns a little with page scroll.
  *
  * ONLY ever loaded through HeroToothLoader via next/dynamic (ssr: false), after LCP, on idle, so
  * three.js / R3F never enter the initial bundle. Renders only while on screen; DPR capped.
@@ -39,8 +40,8 @@ export interface HeroToothProps {
 
 /* ── Geometry ───────────────────────────────────────────────────────────────────────────── */
 
-const RIM = 0.46; // radius of the rounded rim (scene units)
-const THICK = 0.44; // half-thickness at the centre of wide areas
+const RIM = 0.56; // radius of the rounded rim (scene units)
+const THICK = 0.6; // half-thickness at the centre of wide areas (thick enough to read as 3D side-on)
 
 /** Gradient stops along height (0 = bottom of roots, 1 = top of crown). Slightly deeper than the
  * poster because tone mapping + clearcoat reflections lift them to about the same look. */
@@ -264,8 +265,9 @@ const MAX_PITCH = 1.1; // radians
 const DRAG_SPEED = 0.012; // radians per CSS pixel
 const TAP_SPIN = 22; // radians/s fling from a tap: ≈ one full turn (22 / 3.5 decay ≈ 2π)
 const TAP_SLOP = 8; // px a finger may wander and still count as a tap
-const AUTO_SPIN = (Math.PI * 2) / 22; // idle turn, radians/s: one slow revolution every 22 s
-const AUTO_EASE = 1.2; // 1/s: how quickly the idle turn fades out on grab and back in on release
+const SWAY = 0.6; // idle swing amplitude, radians (≈ ±35°)
+const SWAY_RATE = (Math.PI * 2) / 9; // radians of phase per second: one full swing every 9 s
+const SWAY_EASE = 1.2; // 1/s: how quickly the swing fades out on grab and back in on release
 
 function Tooth({ onReady, dragRef }: { onReady?: () => void; dragRef: RefObject<DragState> }) {
   const group = useRef<Group>(null);
@@ -297,8 +299,8 @@ function Tooth({ onReady, dragRef }: { onReady?: () => void; dragRef: RefObject<
   // Pointer target (normalised −1…1 over the viewport) and spring state.
   const pointer = useRef({ x: 0, y: 0 });
   const spring = useRef({ rx: 0, ry: 0, vx: 0, vy: 0, ready: false });
-  // Idle turn: accumulated angle and its current speed (eased, never jumps).
-  const auto = useRef({ angle: 0, speed: 0 });
+  // Idle swing: phase and its eased strength (0…1), so it never jumps.
+  const sway = useRef({ phase: 0, amount: 0 });
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -324,17 +326,18 @@ function Tooth({ onReady, dragRef }: { onReady?: () => void; dragRef: RefObject<
       d.yaw += d.vYaw * dt;
       d.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, d.pitch + d.vPitch * dt));
     }
-    // Idle turn: speed eases toward 0 while dragging or flinging, and back to AUTO_SPIN after.
-    const a = auto.current;
-    const flinging = Math.abs(d.vYaw) > AUTO_SPIN;
-    const target = d.active || flinging ? 0 : AUTO_SPIN;
-    a.speed += (target - a.speed) * (1 - Math.exp(-AUTO_EASE * dt));
-    a.angle += a.speed * dt;
-    // Damped spring (stiffness 38, damping 8) toward the dragged rotation plus the idle turn, a
-    // subtle lean toward the cursor (off while dragging) and a scroll-driven turn.
+    // Idle swing: fades out while dragging or flinging, and back in afterwards.
+    const w = sway.current;
+    const busy = d.active || Math.abs(d.vYaw) > 0.3;
+    w.amount += ((busy ? 0 : 1) - w.amount) * (1 - Math.exp(-SWAY_EASE * dt));
+    w.phase += SWAY_RATE * dt;
+    // Damped spring (stiffness 38, damping 8) toward the dragged rotation plus the idle swing, a
+    // subtle lean toward the cursor (off while dragging) and a small scroll-driven turn (kept
+    // well under 90° so scrolling never leaves it edge-on).
     const lean = d.active ? 0 : 1;
     const tx = d.pitch + pointer.current.y * 0.25 * lean + scroll * 0.2;
-    const ty = d.yaw + a.angle + pointer.current.x * 0.45 * lean + scroll * 1.6;
+    const ty =
+      d.yaw + Math.sin(w.phase) * SWAY * w.amount + pointer.current.x * 0.45 * lean + scroll * 0.5;
     s.vx += ((tx - s.rx) * 38 - s.vx * 8) * dt;
     s.vy += ((ty - s.ry) * 38 - s.vy * 8) * dt;
     s.rx += s.vx * dt;

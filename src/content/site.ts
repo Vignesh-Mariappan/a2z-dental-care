@@ -723,6 +723,18 @@ export const reviewsSection = {
   id: sectionIds.reviews,
   eyebrow: "Reviews",
   heading: "Loved by 400+ patients on Google",
+  /** Under the heading. Honest: cards show what reviewers mentioned, not verbatim quotes. */
+  intro: "A few of the things patients mention most in their Google reviews.",
+  /** Rating scoreboard. Every number comes from `trust`. */
+  scoreboard: {
+    label: "Patient ratings",
+    practo: "on Practo",
+    recommend: "recommend us",
+    stories: "patient stories",
+    google: "Google reviews",
+  },
+  /** Card caption above `gist` while verbatim text is pending. */
+  gistLabel: "What they mentioned",
   /** Shown on review cards while verbatim text is pending (`text === null`). */
   pendingTextNote: "Read this review on Google",
   googleBadge: "Google review",
@@ -737,13 +749,8 @@ export const reviewsSection = {
   slideRoleDescription: "slide",
   /** Slide label: "1 of 3". */
   slideOf: "of",
-  highlightsLabel: "Patient highlights",
   ratedLabel: "Rated",
   newTabNote: "(opens in a new tab)",
-  /** Chips: `${trust.google.reviewCountLabel} ${googleChipSuffix}` and
-   *  `${rating} ${practoChip.on} · ${percent}% ${practoChip.recommend} · ${stories} ${practoChip.stories}`. */
-  googleChipSuffix: "Google reviews",
-  practoChip: { on: "on Practo", recommend: "recommend", stories: "patient stories" },
 } as const;
 
 export const ourClinic = {

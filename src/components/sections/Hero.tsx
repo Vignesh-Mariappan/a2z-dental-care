@@ -168,7 +168,7 @@ export default function Hero() {
           cropped so the face stays clear of the headline and tooth. */}
       <div className="relative container-site pb-10 lg:static lg:mt-0 lg:max-w-none lg:p-0">
         <div className="relative lg:static">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-5xl shadow-glow md:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:left-[45%] lg:-z-10 lg:aspect-auto lg:rounded-none lg:[mask-image:linear-gradient(90deg,transparent,#000_35%)] lg:shadow-none xl:left-[38%]">
+          <div className="photo-grade relative aspect-[4/5] overflow-hidden rounded-5xl max-lg:art-frame md:aspect-[16/9] lg:absolute lg:inset-y-0 lg:right-0 lg:left-[45%] lg:-z-10 lg:aspect-auto lg:rounded-none lg:[mask-image:linear-gradient(90deg,transparent,#000_35%)] lg:shadow-none xl:left-[38%]">
             <HeroImage
               className="h-full w-full"
               imgClassName="object-cover lg:object-[55%_center]"

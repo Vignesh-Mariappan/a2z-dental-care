@@ -53,7 +53,7 @@ export default function About() {
             aria-hidden="true"
             className="absolute -inset-3 -z-10 rounded-[2.75rem] bg-[image:var(--gradient-brand)] opacity-25 blur-xl"
           />
-          <div className="relative aspect-[4/5] overflow-hidden rounded-5xl shadow-glow sm:aspect-[3/2] lg:aspect-[4/5]">
+          <div className="photo-grade art-frame relative aspect-[4/5] overflow-hidden rounded-5xl sm:aspect-[3/2] lg:aspect-[4/5]">
             <div data-about-parallax className="h-full scale-[1.16] will-change-transform">
               <ResponsiveImage
                 name={about.photo.name}
