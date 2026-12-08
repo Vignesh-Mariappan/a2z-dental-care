@@ -3,7 +3,8 @@
  * The page's ONLY <h1>, and the LCP element: the text is in the static HTML and painted at once;
  * the photo and 3D tooth never block it. Mobile: text first, photo card below. ≥1024px: the
  * art-directed photo fills the right ~62% of the hero; the headline and 3D tooth sit on the light
- * left side.
+ * left side. Below 640px the hero is deliberately lean: short eyebrow, no tagline, and both rating
+ * badges on one row, so H1 + copy + CTAs + ratings fit in the first screen with room to breathe.
  */
 import { ArrowRightIcon, ArrowUpRightIcon, MessageCircleIcon, StarIcon } from "lucide-react";
 import { hero, trust } from "@/content/site";
@@ -17,12 +18,14 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 
 interface RatingBadgeProps {
   label: string;
+  /** Shown below 640px instead of `label`. */
+  shortLabel: string;
   href: string | null;
   starred?: boolean;
 }
 
 /** Rating badge: a link when a URL is known, otherwise a plain (non-interactive) badge. */
-function RatingBadge({ label, href, starred = true }: RatingBadgeProps) {
+function RatingBadge({ label, shortLabel, href, starred = true }: RatingBadgeProps) {
   const body = (
     <>
       {starred && (
@@ -30,12 +33,18 @@ function RatingBadge({ label, href, starred = true }: RatingBadgeProps) {
           <StarIcon className="size-4 fill-current" />
         </span>
       )}
-      <span>{label}</span>
-      {href && <ArrowUpRightIcon className="size-4 text-brand-blue-700" aria-hidden="true" />}
+      <span className="sm:hidden">{shortLabel}</span>
+      <span className="hidden sm:inline">{label}</span>
+      {href && (
+        <ArrowUpRightIcon
+          className="hidden size-4 text-brand-blue-700 sm:block"
+          aria-hidden="true"
+        />
+      )}
     </>
   );
   const cls =
-    "glass inline-flex min-h-11 items-center gap-2 rounded-2xl px-4 py-2 font-display text-sm font-semibold text-ink";
+    "glass inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl px-3 py-2 font-display text-[0.8125rem] font-semibold whitespace-nowrap text-ink sm:w-auto sm:justify-start sm:gap-2 sm:px-4 sm:text-sm";
   if (!href) return <span className={cls}>{body}</span>;
   const external = isExternal(href);
   return (
@@ -68,10 +77,13 @@ export default function Hero() {
 
       <div className="container-site w-full pt-[5.75rem] pb-12 lg:py-36">
         <div className="relative z-10 max-w-xl lg:max-w-[36rem]">
-          <p className="eyebrow">{hero.eyebrow}</p>
+          <p className="eyebrow">
+            <span className="sm:hidden">{hero.eyebrowShort}</span>
+            <span className="hidden sm:inline">{hero.eyebrow}</span>
+          </p>
 
           {/* H1 capped at ~6.2em (always 3 lines) so the 3D tooth sits on the light background beside it */}
-          <div className="mt-3 flex items-center gap-2 sm:gap-6">
+          <div className="mt-4 flex items-center gap-2 sm:mt-3 sm:gap-6">
             <SplitHeading
               as="h1"
               intro
@@ -85,10 +97,13 @@ export default function Hero() {
             </div>
           </div>
 
-          <p className="mt-3 text-gradient-brand font-display text-h3 font-bold">{hero.subline}</p>
-          <p className="mt-3 max-w-md text-lead text-slate-text">{hero.body}</p>
+          {/* Tagline is decorative; hidden on phones so the facts (body) carry the space. */}
+          <p className="mt-3 hidden text-gradient-brand font-display text-h3 font-bold sm:block">
+            {hero.subline}
+          </p>
+          <p className="mt-4 max-w-md text-lead text-pretty text-slate-text sm:mt-3">{hero.body}</p>
 
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="mt-8 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:items-center">
             <Magnetic className="w-full sm:w-auto">
               <Button asChild variant="brand" size="lg" className="cta-attract w-full sm:w-auto">
                 <a href={hero.primaryCta.href}>
@@ -110,12 +125,23 @@ export default function Hero() {
           </div>
 
           {/* Rating badges: the most persuasive element above the fold */}
-          <ul className="mt-5 flex flex-wrap gap-3" aria-label="Patient ratings">
+          <ul
+            className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:flex sm:flex-wrap sm:gap-3"
+            aria-label="Patient ratings"
+          >
             <li>
-              <RatingBadge label={hero.badges.google.label} href={googleHref} />
+              <RatingBadge
+                label={hero.badges.google.label}
+                shortLabel={hero.badges.google.shortLabel}
+                href={googleHref}
+              />
             </li>
             <li>
-              <RatingBadge label={hero.badges.practo.label} href={hero.badges.practo.href} />
+              <RatingBadge
+                label={hero.badges.practo.label}
+                shortLabel={hero.badges.practo.shortLabel}
+                href={hero.badges.practo.href}
+              />
             </li>
           </ul>
         </div>
