@@ -9,7 +9,6 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { whyChooseUs } from "@/content/site";
-import { Reveal } from "@/components/motion/Reveal";
 import { SplitHeading } from "@/components/motion/SplitHeading";
 import { WhyChooseUsCard } from "./WhyChooseUsCard";
 
