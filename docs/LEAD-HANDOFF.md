@@ -74,4 +74,7 @@ quality-gate hook, permission allowlist) never loaded. Phase 1 must run from a s
 ## Next step
 Run Phase 1 exactly as in the user's original instructions (spawn brand/Opus, sections-a/Sonnet,
 sections-b/Sonnet, seo-qa/Opus; 5–6 tasks each with dependencies; lead only integrates, builds,
-commits). Ask the user whether milestone commits should also be pushed to GitHub.
+commits).
+
+**User decision (2026-12-08): push every milestone commit to GitHub** (`git push` to
+`origin/main`, https://github.com/Vignesh-Mariappan/a2z-dental-care) right after committing.
