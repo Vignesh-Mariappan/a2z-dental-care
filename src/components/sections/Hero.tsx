@@ -67,7 +67,7 @@ export default function Hero() {
     <section
       id={hero.id}
       aria-labelledby={`${hero.id}-heading`}
-      className="relative isolate overflow-clip bg-porcelain lg:flex lg:min-h-[min(100svh,58rem)] lg:items-center"
+      className="relative isolate overflow-clip lg:flex lg:min-h-[min(100svh,58rem)] lg:items-center"
     >
       {/* Aurora mesh + dot grid (decorative, transform-only animation) */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">

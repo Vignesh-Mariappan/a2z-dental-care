@@ -58,22 +58,22 @@ export default function FloatingActions() {
         inert={!visible}
         className={cn(
           base,
-          "inset-x-0 bottom-0 md:hidden",
-          "border-x-0 border-b-0 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] glass",
+          "inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden",
+          "mx-auto max-w-md rounded-[1.75rem] glass-chrome p-1.5",
           visible ? shownCls : hiddenCls,
         )}
       >
-        <div className="mx-auto grid max-w-md grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-1.5">
           <a
             href={floatingActions.call.href}
-            className="flex tap-target flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-xs font-semibold text-brand-blue-700 hover:bg-pearl"
+            className="flex tap-target flex-col items-center justify-center gap-0.5 rounded-[1.375rem] py-1.5 text-xs font-semibold text-brand-blue-700 hover:bg-white/60"
           >
             <Phone className="size-5" aria-hidden="true" />
             {floatingActions.call.label}
           </a>
           <a
             href={floatingActions.book.href}
-            className="flex tap-target flex-col items-center justify-center gap-0.5 rounded-2xl bg-[linear-gradient(120deg,var(--color-brand-blue-700),var(--color-brand-blue)_60%,#00838a)] py-1.5 text-xs font-semibold text-white"
+            className="flex tap-target flex-col items-center justify-center gap-0.5 rounded-[1.375rem] py-1.5 text-xs font-semibold text-white glass-tint"
           >
             <CalendarCheck className="size-5" aria-hidden="true" />
             {floatingActions.book.label}
@@ -82,7 +82,7 @@ export default function FloatingActions() {
             href={floatingActions.whatsapp.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex tap-target flex-col items-center justify-center gap-0.5 rounded-2xl py-1.5 text-xs font-semibold text-leaf-ink hover:bg-pearl-mint"
+            className="flex tap-target flex-col items-center justify-center gap-0.5 rounded-[1.375rem] py-1.5 text-xs font-semibold text-leaf-ink hover:bg-white/60"
           >
             <MessageCircle className="size-5" aria-hidden="true" />
             {floatingActions.whatsapp.label}
@@ -96,7 +96,7 @@ export default function FloatingActions() {
         className={cn(
           base,
           "right-6 bottom-6 hidden items-center gap-1 rounded-full p-1.5 md:flex",
-          "shadow-glow glass",
+          "glass-chrome",
           visible ? shownCls : hiddenCls,
         )}
       >
@@ -104,14 +104,14 @@ export default function FloatingActions() {
           href={floatingActions.whatsapp.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex tap-target items-center gap-2 rounded-full px-4 font-display text-sm font-semibold text-leaf-ink hover:bg-pearl-mint"
+          className="inline-flex tap-target items-center gap-2 rounded-full px-4 font-display text-sm font-semibold text-leaf-ink hover:bg-white/60"
         >
           <MessageCircle className="size-5" aria-hidden="true" />
           {floatingActions.whatsapp.label}
         </a>
         <a
           href={floatingActions.call.href}
-          className="inline-flex tap-target items-center gap-2 rounded-full bg-[linear-gradient(120deg,var(--color-brand-blue-700),var(--color-brand-blue)_60%,#00838a)] px-4 font-display text-sm font-semibold text-white"
+          className="inline-flex tap-target items-center gap-2 rounded-full px-4 font-display text-sm font-semibold text-white glass-tint"
         >
           <Phone className="size-5" aria-hidden="true" />
           {floatingActions.call.label}

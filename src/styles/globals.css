@@ -221,6 +221,20 @@
   body {
     @apply bg-background font-sans text-foreground antialiased;
   }
+  /* Liquid Glass needs colour behind it: a calm, fixed brand "wallpaper" (paint-only, no JS). */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(42% 38% at 8% 12%, rgb(93 182 232 / 0.32), transparent 70%),
+      radial-gradient(38% 34% at 92% 18%, rgb(0 194 203 / 0.22), transparent 70%),
+      radial-gradient(40% 40% at 85% 88%, rgb(92 194 122 / 0.2), transparent 70%),
+      radial-gradient(45% 40% at 12% 92%, rgb(201 170 230 / 0.2), transparent 70%),
+      var(--color-porcelain);
+  }
   h1,
   h2,
   h3,
@@ -298,22 +312,98 @@
   color: transparent;
 }
 
-/* Glassmorphism card: backdrop blur, 1px hairline, inner glow */
+/* ── Liquid Glass (Apple OS 26 material) ─────────────────────────────────────────────────
+   Clearer than classic frosted glass: light blur, high saturation so the colour behind glows
+   through, a bright specular rim on top, a faint lower rim and a soft lens sheen. Never stacked
+   deep (GPU cost on low-end phones). Text on it stays WCAG AA because the material is always
+   at least ~45% white over a light backdrop.
+   Fallbacks: no backdrop-filter support, "reduce transparency" or "increase contrast" → an
+   opaque surface with a visible border (Apple's own "tinted" fallback).
+   Always write -webkit-backdrop-filter BEFORE backdrop-filter: the CSS minifier keeps only the
+   last of the pair, and Chromium ignores the prefixed one (that order bug left Chrome/Android
+   with no blur at all). */
 @utility glass {
-  background: rgb(255 255 255 / 0.62);
-  border: 1px solid rgb(255 255 255 / 0.7);
-  box-shadow: var(--shadow-glass);
-  backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  background:
+    radial-gradient(120% 70% at 18% 0%, rgb(255 255 255 / 0.55), transparent 55%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.4));
+  border: 1px solid rgb(255 255 255 / 0.6);
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 0 rgb(255 255 255 / 0.35),
+    inset 0 0 18px 0 rgb(255 255 255 / 0.25),
+    0 1px 2px rgb(11 18 32 / 0.05),
+    0 14px 36px -14px rgb(29 103 165 / 0.28);
+  -webkit-backdrop-filter: blur(14px) saturate(190%) brightness(1.04);
+  backdrop-filter: blur(14px) saturate(190%) brightness(1.04);
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: rgb(255 255 255 / 0.94);
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    background: #fff;
+    border-color: rgb(29 103 165 / 0.35);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 @utility glass-dark {
-  background: rgb(17 26 44 / 0.55);
-  border: 1px solid rgb(255 255 255 / 0.1);
+  background:
+    radial-gradient(120% 70% at 18% 0%, rgb(255 255 255 / 0.12), transparent 55%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.03));
+  border: 1px solid rgb(255 255 255 / 0.14);
   box-shadow:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.08),
-    0 20px 60px -20px rgb(0 0 0 / 0.5);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+    inset 0 1px 0 0 rgb(255 255 255 / 0.28),
+    inset 0 -1px 0 0 rgb(255 255 255 / 0.06),
+    inset 0 0 24px 0 rgb(255 255 255 / 0.04),
+    0 24px 60px -24px rgb(0 0 0 / 0.6);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: rgb(23 33 54 / 0.96);
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    background: #172136;
+    border-color: rgb(255 255 255 / 0.35);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Chrome glass: for floating bars (nav, action bar) that sit OVER content. Denser and blurrier
+   than card glass so text scrolling underneath never shows through the labels (Apple does the
+   same for bars). */
+@utility glass-chrome {
+  background:
+    radial-gradient(120% 70% at 18% 0%, rgb(255 255 255 / 0.6), transparent 55%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.82));
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 1),
+    inset 0 -1px 0 0 rgb(255 255 255 / 0.4),
+    0 1px 2px rgb(11 18 32 / 0.06),
+    0 16px 40px -16px rgb(15 63 107 / 0.35);
+  -webkit-backdrop-filter: blur(30px) saturate(200%);
+  backdrop-filter: blur(30px) saturate(200%);
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: rgb(255 255 255 / 0.97);
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    background: #fff;
+    border-color: rgb(29 103 165 / 0.35);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Tinted Liquid Glass: brand-coloured glass for primary actions (rim highlight + depth). */
+@utility glass-tint {
+  background:
+    radial-gradient(120% 80% at 20% 0%, rgb(255 255 255 / 0.35), transparent 50%),
+    linear-gradient(120deg, var(--color-brand-blue-700), var(--color-brand-blue) 60%, #00838a);
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.55),
+    inset 0 -2px 6px 0 rgb(0 0 0 / 0.14),
+    0 10px 28px -10px rgb(29 103 165 / 0.65);
 }
 
 /* ── One visual system for every picture (photos, illustrations, 3D) ─────────────────────

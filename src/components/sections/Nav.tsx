@@ -1,7 +1,8 @@
 "use client";
 /**
  * Sticky nav (owner: sections-a). Root is <header> with a <nav aria-label="Main">.
- * - transparent at the top → frosted glass once scrolled
+ * - a detached Liquid Glass capsule floating below the top edge (dense "chrome" glass, so links
+ *   stay legible over any content scrolling underneath)
  * - hides on scroll-down, reveals on scroll-up (and whenever focus is inside it)
  * - Motion `layoutId` pill marks the active section (IntersectionObserver)
  * - full-screen mobile Sheet with staggered links; Lenis is paused while it is open
@@ -30,7 +31,6 @@ const watchedIds = Object.values(sectionIds);
 export default function Nav() {
   const lenis = useSmoothScroll();
   const headerRef = useRef<HTMLElement>(null);
-  const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -61,7 +61,7 @@ export default function Nav() {
     return () => cancelAnimationFrame(id);
   }, [pill.ready, pill.animate]);
 
-  // Scrolled / direction state. rAF-throttled, passive.
+  // Scroll direction (hide on scroll-down). rAF-throttled, passive.
   useEffect(() => {
     let lastY = window.scrollY;
     let raf = 0;
@@ -69,7 +69,6 @@ export default function Nav() {
       raf = 0;
       const y = window.scrollY;
       const dy = y - lastY;
-      setScrolled(y > 16);
       if (y < 160) setHidden(false);
       else if (dy > 6) setHidden(true);
       else if (dy < -6) setHidden(false);
@@ -137,23 +136,20 @@ export default function Nav() {
       ref={headerRef}
       onFocusCapture={() => setHidden(false)}
       className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-[transform,background-color,box-shadow,backdrop-filter] duration-500 ease-[var(--ease-out-expo)] motion-reduce:transition-none",
-        showHeader ? "translate-y-0" : "-translate-y-full",
-        scrolled
-          ? "border-x-0 border-t-0 bg-white/85! shadow-[0_8px_30px_-18px_rgb(11_18_32/0.35)] glass"
-          : "border-b border-transparent bg-transparent",
+        "fixed inset-x-0 top-0 z-50 pt-2.5 transition-transform duration-500 ease-[var(--ease-out-expo)] motion-reduce:transition-none sm:pt-3",
+        showHeader ? "translate-y-0" : "-translate-y-[calc(100%+1rem)]",
       )}
     >
       <nav
         aria-label="Main"
-        className="container-site flex h-[4.5rem] items-center justify-between gap-3"
+        className="mx-auto flex h-16 w-[calc(100%-1.25rem)] max-w-[78rem] items-center justify-between gap-3 rounded-full glass-chrome pr-2 pl-4 sm:w-[calc(100%-2rem)] sm:pl-5"
       >
         <a
           href={`#${sectionIds.hero}`}
           aria-label={`${clinic.name}, back to top`}
           className="flex tap-target shrink-0 items-center rounded-lg"
         >
-          <Logo variant="horizontal" title="" className="h-9 w-auto sm:h-11" />
+          <Logo variant="horizontal" title="" className="h-9 w-auto sm:h-10" />
         </a>
 
         <ul ref={listRef} className="relative hidden items-center gap-1 lg:flex">
@@ -161,7 +157,7 @@ export default function Nav() {
           <li
             aria-hidden="true"
             className={cn(
-              "pointer-events-none absolute top-1/2 left-0 h-11 -translate-y-1/2 rounded-full bg-brand-blue/12 ring-1 ring-brand-blue/25",
+              "pointer-events-none absolute top-1/2 left-0 h-11 -translate-y-1/2 rounded-full bg-white/70 shadow-[inset_0_1px_0_rgb(255_255_255/0.95),inset_0_0_0_1px_rgb(46_125_190/0.18),0_6px_16px_-8px_rgb(29_103_165/0.45)]",
               pill.animate &&
                 "transition-[transform,width,opacity] duration-500 ease-[cubic-bezier(0.34,1.35,0.64,1)] motion-reduce:transition-none",
               !pill.animate && "transition-none",
