@@ -5,9 +5,8 @@
  * art-directed photo fills the right ~62% of the hero; the headline and 3D tooth sit on the light
  * left side.
  */
-import { ArrowUpRightIcon, MessageCircleIcon, StarIcon } from "lucide-react";
+import { ArrowRightIcon, ArrowUpRightIcon, MessageCircleIcon, StarIcon } from "lucide-react";
 import { hero, trust } from "@/content/site";
-import { LogoAssemble } from "@/components/brand/LogoAssemble";
 import { HeroImage } from "@/components/media/HeroImage";
 import { HeroToothLoader } from "@/components/three/HeroToothLoader";
 import { Button } from "@/components/ui/button";
@@ -69,10 +68,7 @@ export default function Hero() {
 
       <div className="container-site w-full pt-[5.75rem] pb-12 lg:py-36">
         <div className="relative z-10 max-w-xl lg:max-w-[36rem]">
-          <div className="flex items-center gap-3">
-            <LogoAssemble playOn="intro" variant="mark" title="" className="h-10 shrink-0" />
-            <p className="eyebrow">{hero.eyebrow}</p>
-          </div>
+          <p className="eyebrow">{hero.eyebrow}</p>
 
           {/* H1 capped at ~6.2em (always 3 lines) so the 3D tooth sits on the light background beside it */}
           <div className="mt-3 flex items-center gap-2 sm:gap-6">
@@ -94,8 +90,12 @@ export default function Hero() {
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Magnetic className="w-full sm:w-auto">
-              <Button asChild variant="brand" size="lg" className="w-full sm:w-auto">
-                <a href={hero.primaryCta.href}>{hero.primaryCta.label}</a>
+              <Button asChild variant="brand" size="lg" className="cta-attract w-full sm:w-auto">
+                <a href={hero.primaryCta.href}>
+                  <span data-cta-shine aria-hidden="true" />
+                  <span className="relative">{hero.primaryCta.label}</span>
+                  <ArrowRightIcon data-cta-arrow className="relative" aria-hidden="true" />
+                </a>
               </Button>
             </Magnetic>
             <Magnetic className="w-full sm:w-auto">
