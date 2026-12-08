@@ -575,6 +575,7 @@ export const smileTransform = {
   cases: [] as { id: string; title: string; before: string; after: string; alt: string }[],
   sliderLabel: "Drag to compare before and after",
   consentNote: "Shared with the patient's written consent.",
+  labels: { before: "Before", after: "After", placeholder: "Photo placeholder" },
 } as const;
 
 export const doctors: readonly Doctor[] = [
@@ -694,6 +695,8 @@ export const doctorsSection = {
   ] as { id: DoctorSpecialtyFilter | "all"; label: string }[],
   featuredBadge: "Clinical Head",
   experienceLabel: "years of experience",
+  /** Screen-reader status after filtering: "Showing 3 doctors". */
+  showing: { prefix: "Showing", one: "doctor", other: "doctors" },
 } as const;
 
 export const reviews: readonly Review[] = [
@@ -738,6 +741,17 @@ export const reviewsSection = {
   nextLabel: "Next review",
   pauseLabel: "Pause auto-advance",
   playLabel: "Play auto-advance",
+  carouselLabel: "Patient reviews",
+  slideRoleDescription: "slide",
+  /** Slide label: "1 of 3". */
+  slideOf: "of",
+  highlightsLabel: "Patient highlights",
+  ratedLabel: "Rated",
+  newTabNote: "(opens in a new tab)",
+  /** Chips: `${trust.google.reviewCountLabel} ${googleChipSuffix}` and
+   *  `${rating} ${practoChip.on} · ${percent}% ${practoChip.recommend} · ${stories} ${practoChip.stories}`. */
+  googleChipSuffix: "Google reviews",
+  practoChip: { on: "on Practo", recommend: "recommend", stories: "patient stories" },
 } as const;
 
 export const ourClinic = {
@@ -749,9 +763,15 @@ export const ourClinic = {
   chips: ["In-house dental imaging", "Sedation options", "Clean, calm environment"],
   cta: { label: "Visit us opp. Reliance Trends", href: `#${sectionIds.contact}` },
   illustration: "/illustrations/clinic-dental-chair.svg",
-  illustrationAlt: "Illustration of a modern dental chair at A2Z Dental Care, Pallikaranai",
+  illustrationAlt: "Illustration of a modern dental chair",
   /** Feature-flagged OFF (flags.gallery) until real clinic photos exist. */
   gallery: [] as { src: string; alt: string; width: number; height: number }[],
+  galleryLabels: {
+    open: "View larger",
+    prev: "Previous photo",
+    next: "Next photo",
+    title: "Clinic photo",
+  },
 } as const;
 
 export const faq: readonly FaqItem[] = [
@@ -865,6 +885,15 @@ export const booking = {
     body: "WhatsApp has opened with your request. Just press send, and our team will confirm your appointment.",
     again: "Book another appointment",
   },
+  /** Status / helper copy for the booking form. */
+  messages: {
+    closedToday: "Closed for today",
+    remoteSuccess: "Your request has been sent to our team. We will contact you to confirm.",
+    remoteFallback: "We could not send your request online, so WhatsApp has opened instead.",
+    openWhatsApp: "Open WhatsApp again",
+    required: "required",
+    summaryHeading: "Please fix the highlighted fields.",
+  },
   privacyNote: "Your details are sent only to A2Z Dental Care via WhatsApp or email.",
   whatsappGreeting: "Hello A2Z Dental Care, I would like to book an appointment.",
 } as const;
@@ -908,6 +937,13 @@ export const floatingActions = {
   whatsapp: { label: "WhatsApp us", href: "https://wa.me/918939596662" },
   call: { label: "Call now", href: "tel:+918939596662" },
   book: { label: "Book", href: `#${sectionIds.booking}` },
+  groupLabel: "Quick contact",
+} as const;
+
+/** Shared UI strings used across sections. */
+export const ui = {
+  /** Screen-reader suffix for links with target="_blank". */
+  newTabNote: "(opens in a new tab)",
 } as const;
 
 /* ────────────────────────────────────────────────────────────────────────────
@@ -918,7 +954,7 @@ export const seo = {
   title: "A2Z Dental Care | Best & Affordable Dental Clinic in Pallikaranai",
   titleTemplate: "%s | A2Z Dental Care",
   description:
-    "Best budget-friendly dental clinic in Pallikaranai, Chennai. 400+ Google reviews. Implants, Invisalign, RCT, kids care. Consultation ₹300. Book on WhatsApp.",
+    "Best budget-friendly dental clinic in Pallikaranai, Chennai. 400+ Google reviews. Implants, Invisalign, RCT, kids care. Consultation ₹300. Book on WhatsApp",
   keywords: [
     "best dental clinic in Pallikaranai",
     "budget friendly dental clinic in Pallikaranai",

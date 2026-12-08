@@ -12,6 +12,21 @@
    Logo colours are for gradients, fills and decoration. Text and solid buttons use the
    `*-ink` / `*-700` shades, which are tuned to pass WCAG AA on porcelain/white.
    ========================================================================== */
+/*
+ * ₹ (U+20B9) is only in Google Fonts' latin-ext subset, so a single ₹ would download the
+ * latin-ext files of Inter and Montserrat (~150 KB). This face, first in both stacks, draws ₹
+ * from an installed system font instead; where none of these exist the browser falls through
+ * to the web font as before.
+ */
+@font-face {
+  font-family: "Rupee";
+  src:
+    local("Roboto"), local("Roboto-Regular"), local("Noto Sans"), local("NotoSans-Regular"),
+    local("Segoe UI"), local("Helvetica Neue"), local("Arial");
+  unicode-range: U+20B9;
+  font-display: swap;
+}
+
 @theme {
   /* Base */
   --color-porcelain: #f7fafc;
@@ -59,8 +74,8 @@
     radial-gradient(55% 50% at 60% 85%, rgb(46 125 190 / 0.28) 0%, transparent 70%);
 
   /* Typography (next/font variables are set on <html> in layout.tsx) */
-  --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Rupee", var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Rupee", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   /* Fluid type scale: 360px → 1440px */
   --text-display: clamp(2.5rem, 1.6rem + 4.2vw, 5.25rem);

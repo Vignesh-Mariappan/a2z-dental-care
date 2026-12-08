@@ -1,7 +1,8 @@
 /**
  * Art-directed hero photo: 4:5 `hero-smile-mobile` below 768px, 16:9 `hero-smile` from 768px.
- * Not lazy. By design the H1 is the LCP element, so `priority` stays off unless Lighthouse
- * shows this image as LCP. Zero-JS server component. Owner: lead.
+ * Not lazy. Lighthouse (QA run 1, mobile) measured this image as the LCP element, so it gets
+ * fetchpriority="high" by default (PROMPT.md › IMAGE PIPELINE §4). Zero-JS server component.
+ * Owner: lead.
  */
 import { images } from "@/content/images.generated";
 import { photos } from "@/content/site";
@@ -21,7 +22,7 @@ const DESKTOP = "(min-width: 768px)";
 export function HeroImage({
   className,
   imgClassName,
-  priority = false,
+  priority = true,
   sizes = "100vw",
 }: HeroImageProps) {
   const desktop = images["hero-smile"];

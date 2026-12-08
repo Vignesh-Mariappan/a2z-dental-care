@@ -6,7 +6,6 @@ import { siteMetadata, siteViewport } from "@/lib/seo";
 import { nav, seo } from "@/content/site";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
-import { MotionProvider } from "@/components/motion/MotionProvider";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { Cursor } from "@/components/motion/Cursor";
 import { INTRO_BOOT_SCRIPT } from "@/components/motion/intro";
@@ -49,9 +48,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <Preloader />
         <ScrollProgress />
-        <MotionProvider>
-          <SmoothScroll>{children}</SmoothScroll>
-        </MotionProvider>
+        {/* No global Motion provider: Motion lives only in lazy islands (see motion/MotionRoot). */}
+        <SmoothScroll>{children}</SmoothScroll>
         <Cursor />
       </body>
     </html>

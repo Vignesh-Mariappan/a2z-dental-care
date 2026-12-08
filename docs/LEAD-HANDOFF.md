@@ -20,9 +20,20 @@ quality-gate hook, permission allowlist) never loaded. Phase 1 must run from a s
 1. **GSAP is lazy.** Never `import { gsap } from "gsap"` statically. Use
    `useGsap(({ gsap, ScrollTrigger, SplitText }) => {...}, deps, scopeRef)` or `loadGsap()` from
    `src/components/motion/gsap.ts`. A static import puts about 45 KB back into the initial bundle.
+1a. **Motion is lazy too (Phase 1 decision).** No global Motion provider. Any Motion code in the
+   initial tree costs ~15 KB gz (the `m` render core + motion-dom). Use Motion only inside lazily
+   loaded islands, wrapped in `<MotionRoot>` (`src/components/motion/MotionRoot.tsx`: LazyMotion
+   strict + domAnimation + `MotionConfig reducedMotion="user"`), with `m.*` only, never `motion.*`.
+   The Nav active pill is CSS for this reason.
+1b. **Feature flags strip code at build time.** next.config `compiler.define` inlines
+   `process.env.A2Z_FLAG_GALLERY` / `A2Z_FLAG_BEFORE_AFTER` from `src/lib/flags.ts`. Gate with an inline
+   `process.env.A2Z_FLAG_X === "true" ? (await import(...)).default : null` in an async server
+   component. A plain `flags.x && <X/>` or next/dynamic still ships X's client code.
+1c. **Initial JS** = gzipped sum of the non-nomodule scripts referenced by `out/index.html`. The
+   Next/React framework floor is ~131 KB, so everything else must fit in ~49 KB.
 2. **Reduced motion:** `usePrefersReducedMotion()` / `prefersReducedMotion()` from
    `src/components/motion/hooks.ts`. Server snapshot is `true` (nothing animates pre-hydration).
-   `MotionProvider` sets `<MotionConfig reducedMotion="user">` globally.
+   Motion: see 1a (`<MotionRoot>` in lazy islands sets `<MotionConfig reducedMotion="user">`).
 3. **Content visible before JS:** `<Reveal>`, `<SplitHeading>` and `<Counter>` only hide elements
    that start below the fold, after mount. Never ship `opacity:0` in SSR markup.
 4. **Intro/preloader:** an inline boot script sets `<html data-intro="pending|done">` before paint

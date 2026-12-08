@@ -1,19 +1,88 @@
 /**
- * STUB (owner: sections-a). Contract: default export, no props, copy from src/content/site.ts,
- * root <section id aria-labelledby>.
+ * Why choose us (owner: sections-a). Server component: 6-card bento. The cards hydrate
+ * individually (tilt, spotlight, icon draw-in). The "Budget-friendly" card is highlighted.
  */
 import { whyChooseUs } from "@/content/site";
+import { Reveal } from "@/components/motion/Reveal";
+import { SplitHeading } from "@/components/motion/SplitHeading";
+import { WhyChooseUsCard } from "./WhyChooseUsCard";
+
+/** Keyframes for the animated icons. Reduced motion is covered by the global safety net. */
+const ICON_CSS = `
+.wcu-stroke{stroke-dasharray:1;stroke-dashoffset:0}
+[data-play="true"] .wcu-stroke{animation:wcu-draw 1.1s cubic-bezier(.16,1,.3,1) both}
+[data-play="true"] .wcu-delay-1{animation-delay:.25s}
+[data-play="true"] .wcu-delay-2{animation-delay:.5s}
+@keyframes wcu-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes wcu-beat{0%,100%{transform:scale(1)}40%{transform:scale(1.14)}}
+@keyframes wcu-scan{0%,100%{transform:translateY(-9px)}50%{transform:translateY(9px)}}
+@keyframes wcu-spin{to{transform:rotate(360deg)}}
+.group:hover .wcu-heart{animation:wcu-beat 1s ease-in-out infinite}
+.group:hover .wcu-scanline{animation:wcu-scan 1.4s ease-in-out infinite}
+.group:hover .wcu-hand-min{animation:wcu-spin 3s linear infinite}
+.group:hover .wcu-hand-hour{animation:wcu-spin 18s linear infinite}
+`;
+
+/** lg bento placement per card id (DOM order stays the reading order). */
+const placement: Record<string, string> = {
+  specialists: "lg:col-start-1 lg:row-start-1",
+  technology: "lg:col-start-2 lg:row-start-1",
+  team: "lg:col-start-1 lg:row-start-2",
+  sedation: "lg:col-start-2 lg:row-start-2",
+  budget:
+    "md:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:justify-end",
+  "on-time": "md:col-span-2 lg:col-span-3 lg:row-start-3",
+};
 
 export default function WhyChooseUs() {
   return (
     <section
       id={whyChooseUs.id}
       aria-labelledby={`${whyChooseUs.id}-heading`}
-      className="container-site section-y"
+      className="relative overflow-clip bg-[image:var(--gradient-pearl)] section-y"
     >
-      <h2 id={`${whyChooseUs.id}-heading`} className="text-h2 font-bold">
-        {whyChooseUs.heading}
-      </h2>
+      <style>{ICON_CSS}</style>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-dot-grid [mask-image:radial-gradient(60%_50%_at_50%_30%,#000,transparent)]"
+      />
+      <div className="relative container-site">
+        <div className="mx-auto max-w-3xl text-center">
+          <p className="eyebrow">{whyChooseUs.eyebrow}</p>
+          <SplitHeading
+            id={`${whyChooseUs.id}-heading`}
+            className="mt-3 text-h2 font-extrabold text-ink"
+          >
+            {whyChooseUs.heading}
+          </SplitHeading>
+        </div>
+
+        <Reveal
+          as="div"
+          stagger={0.08}
+          className="mt-12 grid gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3 lg:[perspective:1200px]"
+        >
+          {whyChooseUs.items.map((item) => (
+            <WhyChooseUsCard
+              key={item.id}
+              icon={item.icon}
+              title={item.title}
+              body={item.body}
+              highlight={item.highlight}
+              className={placement[item.id]}
+            >
+              {item.highlight && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-6 -right-2 -z-10 font-display text-[11rem] leading-none font-extrabold text-white/10 select-none"
+                >
+                  ₹
+                </span>
+              )}
+            </WhyChooseUsCard>
+          ))}
+        </Reveal>
+      </div>
     </section>
   );
 }

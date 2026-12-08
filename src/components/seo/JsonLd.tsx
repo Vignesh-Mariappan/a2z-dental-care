@@ -1,8 +1,9 @@
 /**
- * STUB (owner: seo-qa). Renders every JSON-LD block from buildJsonLd() as
- * <script type="application/ld+json"> (escaped per Next.js JSON-LD guide).
+ * Renders the home page JSON-LD (one @graph from buildJsonLd()) as
+ * <script type="application/ld+json">, `<` escaped per the Next.js JSON-LD guide.
+ * Server Component: ships zero client JS. Owner: seo-qa.
  */
-import { buildJsonLd } from "@/lib/seo";
+import { buildJsonLd, serializeJsonLd } from "@/lib/seo";
 
 export function JsonLd() {
   return (
@@ -11,7 +12,7 @@ export function JsonLd() {
         <script
           key={i}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
         />
       ))}
     </>
