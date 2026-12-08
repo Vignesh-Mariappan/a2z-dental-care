@@ -379,7 +379,6 @@ export const hero = {
   photo: photos.hero,
   photoMobile: photos.heroMobile,
   toothPoster: "/illustrations/hero-tooth-poster.svg",
-  toothLabel: "Glossy 3D tooth in A2Z brand blue and green",
 } as const;
 
 export const stats = {

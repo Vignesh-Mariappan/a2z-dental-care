@@ -17,7 +17,7 @@ const FADE_MS = 200;
 const BUDGET_MS = 1200;
 
 const CSS = `
-@keyframes a2z-pre-out{to{opacity:0;visibility:hidden}}
+@keyframes a2z-pre-out{to{opacity:0}}
 html[data-intro=pending] [data-preloader]{animation:a2z-pre-out ${FADE_MS}ms ease-in ${LOGO_ASSEMBLE_MS}ms forwards}
 `;
 

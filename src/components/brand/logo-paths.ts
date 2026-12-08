@@ -27,7 +27,7 @@ export const LOGO_COLORS = {
 } as const;
 
 export const LOGO_GEOMETRY = {
-  full: { viewBox: "0 0 400 410", width: 400, height: 410 },
+  full: { viewBox: "0 0 400 410", width: 400, height: 410, twoOrigin: "50.4% 45.3%" },
   mark: { viewBox: "4 0 392 252", width: 392, height: 252, rootsDy: -160 },
   horizontal: {
     viewBox: "4 0 1004 252",
