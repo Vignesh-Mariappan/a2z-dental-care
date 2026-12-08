@@ -10,12 +10,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        /** Primary CTA: brand gradient with glow. White text sits on the darker blue end (AA). */
-        brand:
-          "bg-[linear-gradient(120deg,var(--color-brand-blue-700),var(--color-brand-blue)_60%,#00838a)] text-white shadow-glow hover:brightness-110",
-        /** Secondary CTA for WhatsApp, on light surfaces. */
-        whatsapp: "border border-leaf/30 bg-white text-leaf-ink shadow-glass hover:bg-pearl-mint",
-        glass: "text-ink glass hover:bg-white/80",
+        /** Primary CTA: tinted Liquid Glass. White text sits on the darker blue end (AA). */
+        brand: "text-white glass-tint hover:brightness-110",
+        /** Secondary CTA for WhatsApp: clear Liquid Glass, on light surfaces. */
+        whatsapp: "glass text-leaf-ink hover:bg-white/80",
+        glass: "glass text-ink hover:bg-white/80",
         destructive:
           "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
         outline:

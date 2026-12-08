@@ -69,7 +69,7 @@ export default function WhyChooseUs() {
             end: "top 30%",
             markers: false,
           },
-        }
+        },
       );
     }, gridRef);
 
@@ -80,9 +80,14 @@ export default function WhyChooseUs() {
     <section
       id={whyChooseUs.id}
       aria-labelledby={`${whyChooseUs.id}-heading`}
-      className="relative overflow-clip bg-[image:var(--gradient-pearl)] section-y"
+      className="relative isolate overflow-clip section-y"
     >
       <style>{ICON_CSS}</style>
+      {/* Soft colour behind the grid so the glass cards read as glass; the page wallpaper shows through. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute top-1/3 left-[8%] size-[26rem] rounded-full bg-aqua/25 blur-3xl" />
+        <div className="absolute right-[6%] bottom-[10%] size-[24rem] rounded-full bg-leaf-light/20 blur-3xl" />
+      </div>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-dot-grid [mask-image:radial-gradient(60%_50%_at_50%_30%,#000,transparent)]"
