@@ -28,7 +28,7 @@ export default function Doctors() {
 
       {featured && (
         <Reveal className="mt-10">
-          <article className="noise relative overflow-hidden rounded-[2rem] p-6 glass sm:p-10">
+          <article className="noise relative overflow-hidden rounded-[2rem] glass p-6 sm:p-10">
             <div className="absolute inset-0 -z-10 bg-aurora opacity-60" aria-hidden="true" />
             <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
               <DoctorsAvatar initials={featured.initials} size="lg" />
@@ -41,16 +41,10 @@ export default function Doctors() {
                   {featured.name}
                 </h3>
                 <p className="mt-1 text-lg font-semibold text-teal-ink">{featured.specialty}</p>
-                <ul className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
-                  {featured.qualifications && (
-                    <li className="rounded-full bg-white/80 px-3 py-1 text-sm font-semibold text-ink">
-                      {featured.qualifications}
-                    </li>
-                  )}
-                  <li className="rounded-full bg-white/80 px-3 py-1 text-sm font-semibold text-ink">
-                    {trust.experience.label} {doctorsSection.experienceLabel}
-                  </li>
-                </ul>
+                {/* Experience only: the degree is intentionally not shown on the card. */}
+                <p className="mt-4 inline-flex rounded-full bg-white/80 px-3 py-1 text-sm font-semibold text-ink">
+                  {trust.experience.label} {doctorsSection.experienceLabel}
+                </p>
                 <div className="mt-6">
                   <Button asChild variant="brand">
                     <a href={nav.cta.href}>{nav.cta.label}</a>
