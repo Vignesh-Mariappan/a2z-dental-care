@@ -25,9 +25,8 @@ generated AVIF/WebP files in `public/images/` and `src/content/images.generated.
 The pipeline also runs before every build. Fresh clones can build without raw sources by
 retaining the committed generated images.
 
-- Hero: `raw/hero-image.png`, with 16:9 desktop and 4:5 mobile crops. The supplied 1672×941
-  image produces 960/1280w desktop and 480/720w mobile variants; larger widths are skipped,
-  never upscaled. The manual mobile crop keeps the face and jasmine in view.
+- Hero: no photo. The copy and the 3D tooth fill the hero (full viewport height on phones,
+  full container width on desktop).
 - About: `raw/about-care.png`, cropped to 3:2 after trimming the generator mark.
 - Treatments: SVG illustrations only, shared by cards and treatment dialogs. No photo accents.
 - Clinical lead avatar: the gradient ring rotates continuously every 8 seconds; the monogram

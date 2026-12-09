@@ -8,7 +8,7 @@
  * - crop to aspect (fit: cover, attention strategy, or a manual `extract` override)
  * - sRGB, metadata stripped, AVIF q50 effort 6 + WebP q75, never upscales
  * - 16px base64 WebP blur placeholder per job
- * - budget table: mobile hero ≤ 70 KB, others ≤ 40 KB @768w, nothing > 200 KB
+ * - budget table: ≤ 40 KB @768w, nothing > 200 KB
  *
  * Missing raw sources (e.g. fresh clone: /raw is git-ignored) are skipped and the existing
  * committed outputs + manifest entries are kept, so builds never fail for lack of raw files.
@@ -26,25 +26,10 @@ const MANIFEST = join(ROOT, "src", "content", "images.generated.ts");
 const CACHE = join(ROOT, "node_modules", ".cache", "a2z-images.json");
 
 const KB = 1024;
-const BUDGET = { heroMobile: 70 * KB, at768: 40 * KB, max: 200 * KB };
+const BUDGET = { at768: 40 * KB, max: 200 * KB };
 
-/** @type {{ name: string; source: string; aspect: [number, number]; widths: number[]; extract?: { left: number; top: number; width: number; height: number }; budgetKey?: "heroMobile"; avif?: { quality?: number; effort?: number } }[]} */
+/** @type {{ name: string; source: string; aspect: [number, number]; widths: number[]; extract?: { left: number; top: number; width: number; height: number }; avif?: { quality?: number; effort?: number } }[]} */
 const JOBS = [
-  {
-    name: "hero-image",
-    source: "hero-image.png",
-    aspect: [16, 9],
-    widths: [960, 1280, 1920, 2560],
-  },
-  {
-    name: "hero-image-mobile",
-    source: "hero-image.png",
-    aspect: [4, 5],
-    widths: [480, 720, 960],
-    // Keep the face and jasmine in frame in the supplied 1672×941 source.
-    extract: { left: 640, top: 0, width: 752, height: 940 },
-    budgetKey: "heroMobile",
-  },
   {
     name: "about-care",
     source: "about-care.png",
@@ -176,8 +161,7 @@ function row(job, w) {
   const webp = statSync(join(OUT, `${job.name}-${w}.webp`)).size;
   // Budgets apply to what modern browsers fetch (AVIF); WebP is the fallback and is reported only.
   let limit = BUDGET.max;
-  if (job.budgetKey === "heroMobile" && w <= 720) limit = BUDGET.heroMobile;
-  else if (w === 768) limit = BUDGET.at768;
+  if (w === 768) limit = BUDGET.at768;
   const ok = avif <= limit && webp <= BUDGET.max;
   if (!ok) failed = true;
   return { job: job.name, width: w, avif, webp, limit, ok };
