@@ -13,26 +13,6 @@ export interface GeneratedImage {
 }
 
 export const images = {
-  "hero-image": {
-    "widths": [
-      960,
-      1280
-    ],
-    "width": 1280,
-    "height": 720,
-    "aspectRatio": "16 / 9",
-    "blurDataURL": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoQAAkAA4BaJYgCdADHYbKBgAD+3u7hONc0Z6IGmY1+P8XtPngKvNmpKA7rA1PjVax78LYc4b9l6vch4czoKbP2GlAAAA=="
-  },
-  "hero-image-mobile": {
-    "widths": [
-      480,
-      720
-    ],
-    "width": 720,
-    "height": 900,
-    "aspectRatio": "4 / 5",
-    "blurDataURL": "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAABQBACdASoQABQAPu1iqU2ppaOiMAgBMB2JagCdIDZDHFDgOXLi5a8SgFSkAP7h+uz1Gkbgg3DkILpF+OdStzLCOthLU6gnrtPnfDxUdpj77bN/VxiUCJE844bepB0LVMawdEyofQK2ahFkbtrbHhL6A+L4PUeUOk+91Jv1XJyMqD11D6nqP2CatuLxxrwA"
-  },
   "about-care": {
     "widths": [
       480,

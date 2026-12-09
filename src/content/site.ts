@@ -30,7 +30,7 @@ export type DoctorSpecialtyFilter =
   "surgery" | "orthodontics" | "prosthodontics" | "pediatric" | "periodontics";
 
 /** Keys of the generated photo manifest (`src/content/images.generated.ts`). */
-export type PhotoName = "hero-image" | "hero-image-mobile" | "about-care";
+export type PhotoName = "about-care";
 
 export interface Photo {
   name: PhotoName;
@@ -328,14 +328,6 @@ export const nav = {
  * ──────────────────────────────────────────────────────────────────────────── */
 
 export const photos = {
-  hero: {
-    name: "hero-image",
-    alt: "Smiling woman wearing a light blue kurti and jasmine flowers by a sunlit window",
-  },
-  heroMobile: {
-    name: "hero-image-mobile",
-    alt: "Smiling woman wearing a light blue kurti and jasmine flowers by a sunlit window",
-  },
   aboutCare: {
     name: "about-care",
     alt: "Gloved hands arranging sterilised dental instruments on a tray, showing hygienic dental care in Pallikaranai",
@@ -372,8 +364,6 @@ export const hero = {
       href: "https://www.practo.com/chennai/clinic/a2z-dental-care-pallikaranai",
     },
   },
-  photo: photos.hero,
-  photoMobile: photos.heroMobile,
   toothPoster: "/illustrations/hero-tooth-poster.svg",
 } as const;
 
