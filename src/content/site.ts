@@ -544,9 +544,6 @@ export const servicesSection = {
     "Nine specialist treatments under one roof, with consultation from ₹300 and transparent treatment plans.",
   cardCta: "Learn more",
   dialogCta: "Book this treatment",
-  scrollHint: "Scroll to explore treatments",
-  prevLabel: "Previous treatment",
-  nextLabel: "Next treatment",
 } as const;
 
 export const smileTransform = {

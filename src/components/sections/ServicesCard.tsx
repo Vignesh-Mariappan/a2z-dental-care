@@ -18,8 +18,7 @@ export function ServicesCard({ service, index, onOpen, onIntent }: ServicesCardP
   const num = String(index + 1).padStart(2, "0");
   return (
     <li
-      data-svc-card
-      className="group/card relative flex w-[78vw] max-w-[22rem] shrink-0 snap-start scroll-ml-5 flex-col overflow-hidden rounded-4xl text-white glass-dark transition-transform duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1.5 sm:w-[21rem] lg:w-[23rem] lg:reduced-motion:w-auto lg:reduced-motion:max-w-none"
+      className="group/card relative flex h-full flex-col overflow-hidden rounded-4xl glass-dark text-white transition-transform duration-500 ease-[var(--ease-out-expo)] hover:-translate-y-1.5"
     >
       <div className="relative m-2.5 aspect-[4/3] overflow-hidden rounded-3xl art-tile">
         {/* eslint-disable-next-line @next/next/no-img-element -- static brand SVG illustration */}
