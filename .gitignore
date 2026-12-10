@@ -42,3 +42,4 @@ next-env.d.ts
 
 # raw source photos (AI-generated, ~7 MB each): never ship or commit
 /raw/
+/screenshots/

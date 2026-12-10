@@ -544,9 +544,6 @@ export const servicesSection = {
     "Nine specialist treatments under one roof, with consultation from ₹300 and transparent treatment plans.",
   cardCta: "Learn more",
   dialogCta: "Book this treatment",
-  scrollHint: "Scroll to explore treatments",
-  prevLabel: "Previous treatment",
-  nextLabel: "Next treatment",
 } as const;
 
 export const smileTransform = {
@@ -575,11 +572,11 @@ export const doctors: readonly Doctor[] = [
     // TODO: confirm with clinic before using "previously practised in the UK".
   },
   {
-    id: "jefin-jacob",
-    name: "Dr. Jefin Jacob",
-    initials: "JJ",
+    id: "vigildev",
+    name: "Dr. VigilDev",
+    initials: "V",
     role: "Specialist",
-    specialty: "Oral & Maxillofacial Surgeon",
+    specialty: "Oral & Maxillofacial Surgeon, Implantologist",
     filter: "surgery",
     qualifications: null, // TODO: confirm with clinic
     experienceYears: null,
@@ -627,7 +624,7 @@ export const doctors: readonly Doctor[] = [
     name: "Dr. Harish",
     initials: "H",
     role: "Specialist",
-    specialty: "Prosthodontist",
+    specialty: "Prosthodontist, Implantologist",
     filter: "prosthodontics",
     qualifications: null, // TODO: confirm with clinic
     experienceYears: null,
@@ -838,9 +835,11 @@ export const booking = {
   fields: {
     name: { label: "Full name", placeholder: "Your name" },
     phone: {
-      label: "Phone number",
+      label: "Phone / WhatsApp number",
       placeholder: "98765 43210",
-      hint: "10-digit Indian mobile number",
+      hint: "Outside India? Start with your country code, e.g. +971\u00a050\u00a0123\u00a04567",
+      /** Shown under the field once a valid number is entered: "We'll contact you on +91 98765 43210". */
+      confirm: "We'll contact you on",
     },
     email: { label: "Email (optional)", placeholder: "you@example.com" },
     treatment: {
@@ -848,7 +847,12 @@ export const booking = {
       placeholder: "Choose a treatment",
       notSure: "Not sure / general check-up",
     },
-    date: { label: "Preferred date" },
+    date: {
+      label: "Preferred date",
+      placeholder: "Choose a date",
+      prevMonth: "Previous month",
+      nextMonth: "Next month",
+    },
     slot: { label: "Preferred time" },
     message: { label: "Message (optional)", placeholder: "Tell us about your concern" },
   },
@@ -859,7 +863,8 @@ export const booking = {
   ],
   errors: {
     nameRequired: "Please enter your name.",
-    phoneInvalid: "Please enter a valid 10-digit Indian mobile number.",
+    phoneInvalid:
+      "Enter a 10-digit Indian number, or start with your country code, e.g. +971\u00a050\u00a0123\u00a04567.",
     emailInvalid: "Please enter a valid email address.",
     treatmentRequired: "Please choose a treatment.",
     dateRequired: "Please choose a date.",
