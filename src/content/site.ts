@@ -835,9 +835,11 @@ export const booking = {
   fields: {
     name: { label: "Full name", placeholder: "Your name" },
     phone: {
-      label: "Phone number",
+      label: "Phone / WhatsApp number",
       placeholder: "98765 43210",
-      hint: "10-digit mobile or landline number, e.g. 98765 43210",
+      hint: "Outside India? Start with your country code, e.g. +971\u00a050\u00a0123\u00a04567",
+      /** Shown under the field once a valid number is entered: "We'll contact you on +91 98765 43210". */
+      confirm: "We'll contact you on",
     },
     email: { label: "Email (optional)", placeholder: "you@example.com" },
     treatment: {
@@ -861,7 +863,8 @@ export const booking = {
   ],
   errors: {
     nameRequired: "Please enter your name.",
-    phoneInvalid: "Please enter a 10-digit phone number, e.g. 98765 43210 or 044 2345 6789.",
+    phoneInvalid:
+      "Enter a 10-digit Indian number, or start with your country code, e.g. +971\u00a050\u00a0123\u00a04567.",
     emailInvalid: "Please enter a valid email address.",
     treatmentRequired: "Please choose a treatment.",
     dateRequired: "Please choose a date.",

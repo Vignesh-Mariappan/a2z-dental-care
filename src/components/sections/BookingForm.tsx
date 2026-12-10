@@ -15,13 +15,7 @@ import { MotionRoot } from "@/components/motion/MotionRoot";
 import { usePrefersReducedMotion } from "@/components/motion/hooks";
 import { onBookingIntent } from "@/lib/booking-intent";
 import { hasSlotClosed, istDateString } from "@/lib/hours";
-import {
-  buildMailtoUrl,
-  formatIndianPhone,
-  normalizeIndianPhone,
-  PHONE_MAX_LENGTH,
-  type BookingRequest,
-} from "@/lib/whatsapp";
+import { buildMailtoUrl, parsePhone, PHONE_MAX_LENGTH, type BookingRequest } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 import { getBookingAdapter, type SubmitResult } from "./BookingAdapter";
 import DatePicker, { maxBookingDate } from "./DatePicker";
@@ -44,7 +38,7 @@ const schema = z.object({
   phone: z
     .string()
     .trim()
-    .refine((v) => normalizeIndianPhone(v) !== null, e.phoneInvalid),
+    .refine((v) => parsePhone(v) !== null, e.phoneInvalid),
   email: z
     .string()
     .trim()
@@ -89,6 +83,7 @@ function Field({
   label,
   error,
   hint,
+  confirm,
   required,
   children,
 }: {
@@ -96,6 +91,8 @@ function Field({
   label: string;
   error?: FieldError;
   hint?: string;
+  /** Positive read-back of a valid value (e.g. the parsed phone number). Hidden while there's an error. */
+  confirm?: ReactNode;
   required?: boolean;
   children: ReactNode;
 }) {
@@ -110,6 +107,15 @@ function Field({
         {required && <span className="sr-only"> ({extra.required})</span>}
       </label>
       {children}
+      {confirm !== undefined && (
+        <p
+          id={`${id}-confirm`}
+          aria-live="polite"
+          className="mt-1.5 flex min-h-0 items-center gap-1.5 text-sm font-semibold text-teal-ink empty:hidden"
+        >
+          {!error && confirm}
+        </p>
+      )}
       {hint && !error && (
         <p id={`${id}-hint`} className="mt-1.5 text-sm text-slate-text">
           {hint}
@@ -209,7 +215,7 @@ export default function BookingForm() {
     trigger,
     getFieldState,
     setFocus,
-    formState: { errors },
+    formState: { errors, touchedFields },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: defaults,
@@ -263,10 +269,9 @@ export default function BookingForm() {
   }, [result]);
 
   function toRequest(v: FormValues): BookingRequest {
-    const national = normalizeIndianPhone(v.phone);
     return {
       name: v.name,
-      phone: national ? formatIndianPhone(national) : v.phone,
+      phone: parsePhone(v.phone)?.display ?? v.phone,
       email: v.email || undefined,
       treatment:
         v.treatment === GENERAL
@@ -297,6 +302,9 @@ export default function BookingForm() {
   );
   const f = booking.fields;
   const errorCount = Object.keys(errors).length;
+  // Read the parsed number back once the visitor has left the field, so a foreign number typed
+  // without its country code ("415 555 2671" → +91 41555 52671) is caught by the visitor.
+  const parsedPhone = touchedFields.phone ? parsePhone(values.phone) : null;
 
   if (result) {
     return (
@@ -372,6 +380,16 @@ export default function BookingForm() {
           label={f.phone.label}
           error={errors.phone}
           hint={f.phone.hint}
+          confirm={
+            parsedPhone ? (
+              <>
+                <Check aria-hidden="true" className="size-4 shrink-0" />
+                <span>
+                  {f.phone.confirm} <span className="whitespace-nowrap">{parsedPhone.display}</span>
+                </span>
+              </>
+            ) : null
+          }
           required
         >
           <input
@@ -383,7 +401,7 @@ export default function BookingForm() {
             placeholder={f.phone.placeholder}
             aria-required="true"
             aria-invalid={!!errors.phone}
-            aria-describedby={`bk-phone-hint bk-phone-error`}
+            aria-describedby={`bk-phone-confirm bk-phone-hint bk-phone-error`}
             className={inputClass}
             {...register("phone")}
           />

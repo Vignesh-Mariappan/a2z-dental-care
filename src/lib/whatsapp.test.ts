@@ -7,6 +7,7 @@ import {
   formatDateLabel,
   formatIndianPhone,
   normalizeIndianPhone,
+  parsePhone,
   type BookingRequest,
 } from "./whatsapp";
 import { clinic, floatingActions, hero } from "@/content/site";
@@ -159,5 +160,64 @@ test("every generic WhatsApp CTA opens the chat with the prefilled greeting", ()
   for (const href of [clinic.whatsapp.url, hero.secondaryCta.href, floatingActions.whatsapp.href]) {
     assert.equal(href, expected);
     assert.equal(new URL(href).searchParams.get("text"), clinic.whatsapp.prefill);
+  }
+});
+
+test("parsePhone: Indian numbers are formatted as +91 XXXXX XXXXX", () => {
+  for (const [input, display] of [
+    ["98765 43210", "+91 98765 43210"],
+    ["098765 43210", "+91 98765 43210"],
+    ["+91 98765 43210", "+91 98765 43210"],
+    ["919876543210", "+91 98765 43210"],
+    ["0091 98765 43210", "+91 98765 43210"],
+    ["044 2345 6789", "+91 44234 56789"],
+  ]) {
+    assert.deepEqual(parsePhone(input), { display, international: false }, input);
+  }
+});
+
+test("parsePhone: international numbers with + or 00 keep the visitor's grouping", () => {
+  for (const [input, display] of [
+    ["+971 50 123 4567", "+971 50 123 4567"],
+    ["00971 50 123 4567", "+971 50 123 4567"],
+    ["00 971 50 123 4567", "+971 50 123 4567"],
+    ["+966 55 123 4567", "+966 55 123 4567"],
+    ["+44 7700 900123", "+44 7700 900123"],
+    ["+44 (0)7700 900123", "+44 7700 900123"],
+    ["+1 415 555 2671", "+1 415 555 2671"],
+    ["+1 (415) 555-2671", "+1 415 555 2671"],
+    ["+65 9123 4567", "+65 9123 4567"],
+    ["+61 412 345 678", "+61 412 345 678"],
+    ["+971\u00a050\u2013123\u20134567", "+971 50 123 4567"],
+    ["＋９７１５０１２３４５６７", "+971501234567"],
+  ]) {
+    assert.deepEqual(parsePhone(input), { display, international: true }, input);
+  }
+});
+
+test("parsePhone: foreign local numbers without a country code", () => {
+  // Indistinguishable from Indian numbers: accepted as +91 and read back so the visitor can fix it.
+  assert.equal(parsePhone("415 555 2671")?.display, "+91 41555 52671");
+  assert.equal(parsePhone("07700 900123")?.display, "+91 77009 00123");
+  // 10 digits starting with 0 can't be Indian: rejected (the error tells them to add the code).
+  assert.equal(parsePhone("050 123 4567"), null);
+  assert.equal(parsePhone("0412 345 678"), null);
+});
+
+test("parsePhone rejects invalid numbers", () => {
+  for (const input of [
+    "",
+    "12345 67890",
+    "+91 12345 67890",
+    "+91 98765",
+    "+971 5",
+    "+1 234 567 8901 23456",
+    "+0 1234 5678",
+    "+971 50 abc 4567",
+    "++971 50 123 4567",
+    "971+50 123 4567",
+    "000971 50 123 4567",
+  ]) {
+    assert.equal(parsePhone(input), null, input);
   }
 });
