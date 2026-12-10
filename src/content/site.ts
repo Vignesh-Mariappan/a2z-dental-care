@@ -575,11 +575,11 @@ export const doctors: readonly Doctor[] = [
     // TODO: confirm with clinic before using "previously practised in the UK".
   },
   {
-    id: "jefin-jacob",
-    name: "Dr. Jefin Jacob",
-    initials: "JJ",
+    id: "vigildev",
+    name: "Dr. VigilDev",
+    initials: "V",
     role: "Specialist",
-    specialty: "Oral & Maxillofacial Surgeon",
+    specialty: "Oral & Maxillofacial Surgeon, Implantologist",
     filter: "surgery",
     qualifications: null, // TODO: confirm with clinic
     experienceYears: null,
@@ -627,7 +627,7 @@ export const doctors: readonly Doctor[] = [
     name: "Dr. Harish",
     initials: "H",
     role: "Specialist",
-    specialty: "Prosthodontist",
+    specialty: "Prosthodontist, Implantologist",
     filter: "prosthodontics",
     qualifications: null, // TODO: confirm with clinic
     experienceYears: null,

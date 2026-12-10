@@ -77,11 +77,11 @@ Emergency care, with extended hours on request.
 
 **Doctors:**
 - Dr. Mareeswari: BDS, Clinical Head, Cosmetic & Aesthetic Dentist, 18+ years experience {/* TODO: confirm before using "previously practised in the UK" */} (large featured card)
-- Dr. Jefin Jacob: Oral & Maxillofacial Surgeon
+- Dr. VigilDev: Oral & Maxillofacial Surgeon, Implantologist
 - Dr. Haymenth: Oral & Maxillofacial Surgeon
 - Dr. Mahesh: Oral & Maxillofacial Surgeon
 - Dr. Vijay Kumar: Orthodontist
-- Dr. Harish: Prosthodontist
+- Dr. Harish: Prosthodontist, Implantologist
 - Dr. Santhi Priya: Pedodontist (children's dentist)
 - Dr. K. Hameed Fathima: Periodontist
 {/* TODO: qualifications + real photos for all. Until then use gradient-ring monogram avatars, NOT stock or AI faces */}
