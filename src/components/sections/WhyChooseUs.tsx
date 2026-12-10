@@ -1,6 +1,7 @@
 /**
- * Why choose us (owner: sections-a). Server component: 6-card bento. The cards hydrate
- * individually (tilt, spotlight, icon draw-in). The "Budget-friendly" card is highlighted.
+ * Why choose us (owner: sections-a): 6 equal-size cards (1 / 2 / 3 columns; every row is as tall
+ * as the tallest card via `auto-rows-fr`). The cards hydrate individually (tilt, spotlight,
+ * icon draw-in). The "Budget-friendly" card is highlighted.
  * Scroll animations added with GSAP ScrollTrigger for buttery smooth fade + slide on scroll.
  */
 "use client";
@@ -29,17 +30,6 @@ const ICON_CSS = `
 .group:hover .wcu-hand-min{animation:wcu-spin 3s linear infinite}
 .group:hover .wcu-hand-hour{animation:wcu-spin 18s linear infinite}
 `;
-
-/** lg bento placement per card id (DOM order stays the reading order). */
-const placement: Record<string, string> = {
-  specialists: "lg:col-start-1 lg:row-start-1",
-  technology: "lg:col-start-2 lg:row-start-1",
-  team: "lg:col-start-1 lg:row-start-2",
-  sedation: "lg:col-start-2 lg:row-start-2",
-  budget:
-    "md:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:justify-end",
-  "on-time": "md:col-span-2 lg:col-span-3 lg:row-start-3",
-};
 
 export default function WhyChooseUs() {
   const gridRef = useRef<HTMLDivElement>(null);
@@ -105,16 +95,16 @@ export default function WhyChooseUs() {
 
         <div
           ref={gridRef}
-          className="mt-12 grid gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3 lg:[perspective:1200px]"
+          className="mt-12 grid auto-rows-fr gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-3 lg:[perspective:1200px]"
         >
           {whyChooseUs.items.map((item) => (
-            <div key={item.id} data-wcu-card>
+            <div key={item.id} data-wcu-card className="h-full">
               <WhyChooseUsCard
                 icon={item.icon}
                 title={item.title}
                 body={item.body}
                 highlight={item.highlight}
-                className={placement[item.id]}
+                className="h-full"
               >
                 {item.highlight && (
                   <span
