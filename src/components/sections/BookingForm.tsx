@@ -4,7 +4,7 @@
  * pluggable submit adapter (BookingAdapter.ts). Pre-filled via onBookingIntent().
  */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { useForm, useWatch, type FieldError } from "react-hook-form";
+import { Controller, useForm, useWatch, type FieldError, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { m } from "motion/react";
@@ -19,10 +19,12 @@ import {
   buildMailtoUrl,
   formatIndianPhone,
   normalizeIndianPhone,
+  PHONE_MAX_LENGTH,
   type BookingRequest,
 } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 import { getBookingAdapter, type SubmitResult } from "./BookingAdapter";
+import DatePicker, { maxBookingDate } from "./DatePicker";
 
 const extra = booking.messages;
 
@@ -58,6 +60,17 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
+/** Visual (DOM) order of the fields, for focusing the first invalid one on submit. */
+const fieldOrder: (keyof FormValues)[] = [
+  "name",
+  "phone",
+  "email",
+  "treatment",
+  "date",
+  "slot",
+  "message",
+];
+
 const defaults: FormValues = {
   name: "",
   phone: "",
@@ -88,7 +101,11 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-ink">
+      <label
+        id={`${id}-label`}
+        htmlFor={id}
+        className="mb-1.5 block text-sm font-semibold text-ink"
+      >
         {label}
         {required && <span className="sr-only"> ({extra.required})</span>}
       </label>
@@ -184,17 +201,38 @@ export default function BookingForm() {
   const successRef = useRef<HTMLDivElement>(null);
 
   const {
-    register,
+    register: registerField,
     handleSubmit,
     setValue,
     control,
     reset,
+    trigger,
+    getFieldState,
+    setFocus,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: defaults,
-    mode: "onTouched",
+    // Validate when the visitor leaves a field (and on submit), never mid-typing…
+    mode: "onBlur",
+    reValidateMode: "onBlur",
+    // Controller-registered fields (date) register after plain inputs, so RHF's built-in focus
+    // would skip ahead to the slot radios; focus the first invalid field in visual order instead.
+    shouldFocusError: false,
   });
+
+  /** …but once a field shows an error, re-check on every change so it clears as soon as it's fixed. */
+  const register = (name: FieldPath<FormValues>) => {
+    const r = registerField(name);
+    return {
+      ...r,
+      onChange: async (event: { target: unknown; type?: unknown }) => {
+        const out = await r.onChange(event);
+        if (getFieldState(name).error) void trigger(name);
+        return out;
+      },
+    };
+  };
 
   // Pre-fill from the Services dialog / `#book?treatment=<id>`.
   useEffect(
@@ -240,6 +278,11 @@ export default function BookingForm() {
     };
   }
 
+  function onInvalid(errs: Partial<Record<keyof FormValues, unknown>>) {
+    const first = fieldOrder.find((n) => errs[n]);
+    if (first) setFocus(first);
+  }
+
   async function onSubmit(v: FormValues) {
     setSubmitting(true);
     try {
@@ -261,7 +304,7 @@ export default function BookingForm() {
         ref={successRef}
         tabIndex={-1}
         role="status"
-        className="rounded-3xl p-8 text-center glass outline-none sm:p-10"
+        className="rounded-3xl glass p-8 text-center outline-none sm:p-10"
       >
         <SuccessBurst reduced={reduced} />
         <h3 className="mt-4 font-display text-2xl font-bold text-ink">{booking.success.title}</h3>
@@ -297,10 +340,10 @@ export default function BookingForm() {
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit(onSubmit, onInvalid)}
       noValidate
       aria-labelledby={`${booking.id}-heading`}
-      className="rounded-3xl p-5 glass sm:p-8"
+      className="rounded-3xl glass p-5 sm:p-8"
     >
       {errorCount > 0 && (
         <p
@@ -336,6 +379,7 @@ export default function BookingForm() {
             type="tel"
             inputMode="tel"
             autoComplete="tel"
+            maxLength={PHONE_MAX_LENGTH}
             placeholder={f.phone.placeholder}
             aria-required="true"
             aria-invalid={!!errors.phone}
@@ -388,15 +432,31 @@ export default function BookingForm() {
           hint={isSunday ? hours.sundayFallbackLabel : undefined}
           required
         >
-          <input
-            id="bk-date"
-            type="date"
-            min={today}
-            aria-required="true"
-            aria-invalid={!!errors.date}
-            aria-describedby={`${isSunday ? "bk-date-hint " : ""}bk-date-error`}
-            className={inputClass}
-            {...register("date")}
+          <Controller
+            name="date"
+            control={control}
+            render={({ field }) => (
+              <DatePicker
+                id="bk-date"
+                triggerRef={field.ref}
+                value={field.value}
+                onChange={(v) =>
+                  setValue("date", v, {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                    shouldTouch: true,
+                  })
+                }
+                onBlur={field.onBlur}
+                min={today ?? istDateString(new Date())}
+                max={maxBookingDate(today ?? istDateString(new Date()))}
+                invalid={!!errors.date}
+                labelledBy="bk-date-label"
+                describedBy={`${isSunday ? "bk-date-hint " : ""}bk-date-error`}
+                labels={f.date}
+                className={inputClass}
+              />
+            )}
           />
         </Field>
         <fieldset className="min-w-0">

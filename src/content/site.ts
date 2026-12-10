@@ -837,7 +837,7 @@ export const booking = {
     phone: {
       label: "Phone number",
       placeholder: "98765 43210",
-      hint: "10-digit Indian mobile number",
+      hint: "10-digit mobile or landline number, e.g. 98765 43210",
     },
     email: { label: "Email (optional)", placeholder: "you@example.com" },
     treatment: {
@@ -845,7 +845,12 @@ export const booking = {
       placeholder: "Choose a treatment",
       notSure: "Not sure / general check-up",
     },
-    date: { label: "Preferred date" },
+    date: {
+      label: "Preferred date",
+      placeholder: "Choose a date",
+      prevMonth: "Previous month",
+      nextMonth: "Next month",
+    },
     slot: { label: "Preferred time" },
     message: { label: "Message (optional)", placeholder: "Tell us about your concern" },
   },
@@ -856,7 +861,7 @@ export const booking = {
   ],
   errors: {
     nameRequired: "Please enter your name.",
-    phoneInvalid: "Please enter a valid 10-digit Indian mobile number.",
+    phoneInvalid: "Please enter a 10-digit phone number, e.g. 98765 43210 or 044 2345 6789.",
     emailInvalid: "Please enter a valid email address.",
     treatmentRequired: "Please choose a treatment.",
     dateRequired: "Please choose a date.",
