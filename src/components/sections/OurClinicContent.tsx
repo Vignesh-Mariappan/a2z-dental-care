@@ -1,24 +1,23 @@
 "use client";
 /**
  * OurClinicContent: Client component with scroll animations for the content section.
+ * GSAP is loaded lazily through useGsap, so it stays out of the initial JS.
  */
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef } from "react";
 import { MapPin } from "lucide-react";
 import { ourClinic } from "@/content/site";
 import { Reveal } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/button";
-
-gsap.registerPlugin(ScrollTrigger);
+import { useGsap } from "@/components/motion/gsap";
+import { prefersReducedMotion } from "@/components/motion/hooks";
 
 export default function OurClinicContent() {
   const contentRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!contentRef.current) return;
+  useGsap(
+    ({ gsap }) => {
+      if (!contentRef.current || prefersReducedMotion()) return;
 
-    const ctx = gsap.context(() => {
       gsap.fromTo(
         contentRef.current,
         {
@@ -35,12 +34,12 @@ export default function OurClinicContent() {
             start: "top 80%",
             end: "top 50%",
           },
-        }
+        },
       );
-    }, contentRef);
-
-    return () => ctx.revert();
-  }, []);
+    },
+    [],
+    contentRef,
+  );
 
   return (
     <div ref={contentRef}>

@@ -4,18 +4,16 @@
  * With JS, summary clicks are intercepted and the height is animated with the Web Animations API,
  * so open/close is smooth in every browser (Safari and Firefox included), interruptible mid-way,
  * and only one item is open at a time (the previous one animates shut). Reduced motion: instant.
- * Scroll-in animation with GSAP (fade + slide).
+ * Scroll-in animation with GSAP (fade + slide), loaded lazily through useGsap.
  */
 "use client";
 
-import { useEffect, useRef, type MouseEvent } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef, type MouseEvent } from "react";
 import { ChevronDown } from "lucide-react";
 import { faq, faqSection } from "@/content/site";
 import { Reveal } from "@/components/motion/Reveal";
-
-gsap.registerPlugin(ScrollTrigger);
+import { useGsap } from "@/components/motion/gsap";
+import { prefersReducedMotion } from "@/components/motion/hooks";
 
 const DURATION = 380; // ms
 const EASING = "cubic-bezier(0.22, 1, 0.36, 1)"; // ease-out, settles softly
@@ -59,13 +57,13 @@ function setOpen(el: HTMLDetailsElement, open: boolean) {
 export default function Faq() {
   const faqItemsRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!faqItemsRef.current) return;
+  useGsap(
+    ({ gsap }) => {
+      if (!faqItemsRef.current || prefersReducedMotion()) return;
 
-    const items = faqItemsRef.current.querySelectorAll("details");
-    if (items.length === 0) return;
+      const items = faqItemsRef.current.querySelectorAll("details");
+      if (items.length === 0) return;
 
-    const ctx = gsap.context(() => {
       gsap.fromTo(
         items,
         {
@@ -86,10 +84,10 @@ export default function Faq() {
           },
         },
       );
-    }, faqItemsRef);
-
-    return () => ctx.revert();
-  }, []);
+    },
+    [],
+    faqItemsRef,
+  );
 
   const onSummaryClick = (e: MouseEvent<HTMLElement>) => {
     const el = e.currentTarget.parentElement;
@@ -121,7 +119,7 @@ export default function Faq() {
 
         <div ref={faqItemsRef} className="space-y-3">
           {faq.map((item) => (
-            <details key={item.id} className="group rounded-2xl px-5 glass">
+            <details key={item.id} className="group rounded-2xl glass px-5">
               <summary
                 onClick={onSummaryClick}
                 className="flex min-h-11 cursor-pointer list-none items-start justify-between gap-4 rounded-md py-4 text-left font-display text-base font-semibold text-ink outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden"

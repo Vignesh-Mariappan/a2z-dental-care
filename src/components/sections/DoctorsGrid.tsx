@@ -2,17 +2,15 @@
 /**
  * Specialty filter chips + doctor grid (client island) with scroll animations.
  * All doctors are rendered in the static HTML ("All" is the default), so content is crawlable before JS.
- * Scroll animations added with GSAP for smooth fade + slide on scroll when filtering.
+ * Scroll animations with GSAP (fade + slide when filtering), loaded lazily through useGsap.
  */
-import { useEffect, useId, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useId, useRef, useState } from "react";
 import { doctors, doctorsSection, type DoctorSpecialtyFilter } from "@/content/site";
 import { Reveal } from "@/components/motion/Reveal";
 import { cn } from "@/lib/utils";
 import DoctorsAvatar from "./DoctorsAvatar";
-
-gsap.registerPlugin(ScrollTrigger);
+import { useGsap } from "@/components/motion/gsap";
+import { prefersReducedMotion } from "@/components/motion/hooks";
 
 type Filter = DoctorSpecialtyFilter | "all";
 
@@ -27,13 +25,13 @@ export default function DoctorsGrid() {
   const team = doctors.filter((d) => !d.featured);
   const shown = filter === "all" ? team : team.filter((d) => d.filter === filter);
 
-  useEffect(() => {
-    if (!gridRef.current || !touched) return;
+  useGsap(
+    ({ gsap }) => {
+      if (!gridRef.current || !touched || prefersReducedMotion()) return;
 
-    const items = gridRef.current.querySelectorAll("li");
-    if (items.length === 0) return;
+      const items = gridRef.current.querySelectorAll("li");
+      if (items.length === 0) return;
 
-    const ctx = gsap.context(() => {
       gsap.fromTo(
         items,
         {
@@ -52,12 +50,12 @@ export default function DoctorsGrid() {
             end: "top 30%",
             markers: false,
           },
-        }
+        },
       );
-    }, gridRef);
-
-    return () => ctx.revert();
-  }, [filter, touched]);
+    },
+    [filter, touched],
+    gridRef,
+  );
 
   return (
     <div>
@@ -102,7 +100,7 @@ export default function DoctorsGrid() {
             style={touched ? { animationDelay: `${Math.min(i, 7) * 40}ms` } : undefined}
           >
             <Reveal delay={Math.min(i, 5) * 0.06} className="h-full">
-              <article className="flex h-full flex-col items-center rounded-3xl p-6 text-center glass transition-transform duration-300 hover:-translate-y-1">
+              <article className="flex h-full flex-col items-center rounded-3xl glass p-6 text-center transition-transform duration-300 hover:-translate-y-1">
                 <DoctorsAvatar initials={d.initials} variant={i} />
                 <h3 className="mt-4 font-display text-lg font-bold text-ink">{d.name}</h3>
                 <p className="mt-1 text-sm font-medium text-teal-ink">{d.specialty}</p>
