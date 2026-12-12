@@ -11,6 +11,14 @@ npm run typecheck && npm run lint
 
 Requires Node.js >=20.9. Deploy the contents of `out/` to a static host; no backend is required.
 
+### Apache / Hostinger
+
+`out/` ships with two `.htaccess` files: `public/.htaccess` (the site's 404 page, no-cache HTML so
+a new upload shows at once, compression) and `out/_next/static/.htaccess`, written by the
+`postbuild` script, which caches the hashed build files for a year. To deploy, zip the contents of
+`out/` (not the folder itself, and include hidden files), upload it to `public_html`, extract it
+there and purge Hostinger's cache.
+
 ## Editing content
 
 All clinic copy, contact details, services, hours and unknown facts are in

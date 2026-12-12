@@ -7,6 +7,7 @@
     "images": "node scripts/optimize-images.mjs",
     "prebuild": "node scripts/optimize-images.mjs",
     "build": "next build",
+    "postbuild": "node scripts/write-static-htaccess.mjs",
     "start": "npx serve out",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
