@@ -99,16 +99,35 @@ const ogImage = {
   alt: OG_IMAGE.alt,
 };
 
+/**
+ * Site-wide metadata (layout.tsx). Page-specific tags (title, description, canonical, robots,
+ * Open Graph, Twitter) live in `homeMetadata` on the page itself, so the 404 page doesn't inherit
+ * the home page's title, canonical and `index, follow` (it gets Next's own title + `noindex`).
+ */
 export const siteMetadata: Metadata = {
   metadataBase: new URL(clinic.url),
-  title: { default: seo.title, template: seo.titleTemplate },
-  description: seo.description,
-  keywords: [...seo.keywords],
   applicationName: clinic.name,
   authors: [{ name: clinic.name, url: SITE_URL }],
   creator: clinic.name,
   publisher: clinic.name,
   category: "health",
+  icons: {
+    icon: [
+      { url: ICONS.favicon, sizes: "32x32" },
+      { url: ICONS.svg, type: "image/svg+xml" },
+    ],
+    apple: [{ url: ICONS.appleTouch, sizes: "180x180", type: "image/png" }],
+  },
+  // `<link rel="manifest" href="/manifest.webmanifest">` is added automatically by
+  // src/app/manifest.ts, so `manifest` is not set here (it would duplicate the link).
+  other: geoMeta(),
+};
+
+/** Home page metadata (src/app/page.tsx). */
+export const homeMetadata: Metadata = {
+  title: { absolute: seo.title },
+  description: seo.description,
+  keywords: [...seo.keywords],
   alternates: { canonical: "/" },
   robots: {
     index: true,
@@ -138,16 +157,6 @@ export const siteMetadata: Metadata = {
     description: seo.description,
     images: [ogImage],
   },
-  icons: {
-    icon: [
-      { url: ICONS.favicon, sizes: "32x32" },
-      { url: ICONS.svg, type: "image/svg+xml" },
-    ],
-    apple: [{ url: ICONS.appleTouch, sizes: "180x180", type: "image/png" }],
-  },
-  // `<link rel="manifest" href="/manifest.webmanifest">` is added automatically by
-  // src/app/manifest.ts, so `manifest` is not set here (it would duplicate the link).
-  other: geoMeta(),
 };
 
 export const siteViewport: Viewport = {

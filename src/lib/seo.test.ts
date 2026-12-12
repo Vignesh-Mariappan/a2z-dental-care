@@ -159,10 +159,13 @@ test("WebSite and BreadcrumbList exist; every @id reference resolves", () => {
   });
 });
 
-test("metadata: description ≤ 155 chars, exact text, OG image is a .png", () => {
-  const md = seo.siteMetadata;
+test("metadata: title ≤ 60 and description 120–155 chars, exact text, OG image is a .png", () => {
+  const md = seo.homeMetadata;
+  assert.deepEqual(md.title, { absolute: site.seo.title });
+  assert.ok(site.seo.title.length <= 60, `title ${site.seo.title.length} chars`);
   assert.equal(md.description, site.seo.description);
-  assert.ok(site.seo.description.length <= 155, `${site.seo.description.length} chars`);
+  const len = site.seo.description.length;
+  assert.ok(len >= 120 && len <= 155, `description ${len} chars`);
   assert.equal(seo.OG_IMAGE.path.endsWith(".png"), true);
   const og = md.openGraph as Node;
   assert.equal(og.locale, "en_IN");
@@ -171,6 +174,26 @@ test("metadata: description ≤ 155 chars, exact text, OG image is a .png", () =
   assert.equal(twitter.card, "summary_large_image");
   assert.equal(twitter.site, "@A2ZDentalCaree");
   assert.equal(twitter.creator, "@A2ZDentalCaree");
+});
+
+test("metadata: brand spelt right, no keyword stuffing, OG/Twitter mirror the page tags", () => {
+  const md = seo.homeMetadata;
+  const text = `${site.seo.title} ${site.seo.description}`;
+  assert.ok(text.includes("A2Z Dental Care"));
+  assert.ok(!/AZZ/.test(text), "brand misspelt as AZZ");
+  assert.ok((text.match(/\bbest\b/gi) ?? []).length <= 1, "'best' used more than once");
+  for (const card of [md.openGraph, md.twitter] as Node[]) {
+    assert.equal(card.title, site.seo.title);
+    assert.equal(card.description, site.seo.description);
+  }
+});
+
+test("layout metadata has no page-only tags, so the 404 page doesn't inherit them", () => {
+  const md = seo.siteMetadata;
+  for (const key of ["title", "description", "alternates", "robots", "openGraph", "twitter"]) {
+    assert.equal(key in md, false, `${key} is set in the layout`);
+  }
+  assert.deepEqual(seo.homeMetadata.alternates, { canonical: "/" });
 });
 
 test("geo meta: region + placename always, position/ICBM only with coordinates", () => {

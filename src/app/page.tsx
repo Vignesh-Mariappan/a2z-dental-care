@@ -14,6 +14,9 @@ import Booking from "@/components/sections/Booking";
 import Contact from "@/components/sections/Contact";
 import Footer from "@/components/sections/Footer";
 import FloatingActions from "@/components/sections/FloatingActions";
+import { homeMetadata } from "@/lib/seo";
+
+export const metadata = homeMetadata;
 
 /** Final section order (PROMPT.md › PAGE STRUCTURE & MOTION). */
 export default async function HomePage() {

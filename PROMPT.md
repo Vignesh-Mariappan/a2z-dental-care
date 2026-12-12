@@ -204,8 +204,9 @@ One component per section in `src/components/sections/`.
 
 1. **Metadata API (`app/layout.tsx`):**
    - `metadataBase`: https://www.a2zdentalcare.net
-   - title: "A2Z Dental Care | Best & Affordable Dental Clinic in Pallikaranai"; template "%s | A2Z Dental Care"
-   - description (≤ 155 chars): "Best budget-friendly dental clinic in Pallikaranai, Chennai. 400+ Google reviews. Implants, Invisalign, RCT, kids care. Consultation ₹300. Book on WhatsApp."
+   - title (≤ 60 chars): "A2Z Dental Care | Best Dental Clinic in Pallikaranai"
+   - description (≤ 155 chars): "Budget-friendly dental clinic in Pallikaranai, Chennai, with 400+ Google reviews. Implants, Invisalign, root canals and kids' dentistry. Book on WhatsApp." (add the consultation fee back once the clinic confirms it)
+   - title, description, canonical, robots, Open Graph and Twitter tags are set on the page (`homeMetadata`), not the layout, so the 404 page doesn't inherit them
    - keywords: the full keyword list above (low value, harmless; real ranking comes from visible copy + the Google Business Profile)
    - canonical; robots index/follow; `max-image-preview: large`
    - Open Graph (website, en_IN, site_name, generated 1200×630 image)

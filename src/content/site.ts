@@ -965,10 +965,14 @@ export const ui = {
  * ──────────────────────────────────────────────────────────────────────────── */
 
 export const seo = {
-  title: "A2Z Dental Care | Best & Affordable Dental Clinic in Pallikaranai",
-  titleTemplate: "%s | A2Z Dental Care",
+  /** Search title: brand + the main search phrase, ≤ 60 chars so Google doesn't cut it off. */
+  title: "A2Z Dental Care | Best Dental Clinic in Pallikaranai",
+  /**
+   * Search snippet, ≤ 155 chars. Carries "budget-friendly" so the title needn't. The ₹300 fee is
+   * left out until `clinic.consultationFee` is confirmed (it's from Practo, still a TODO).
+   */
   description:
-    "Best budget-friendly dental clinic in Pallikaranai, Chennai. 400+ Google reviews. Implants, Invisalign, RCT, kids care. Consultation ₹300. Book on WhatsApp",
+    "Budget-friendly dental clinic in Pallikaranai, Chennai, with 400+ Google reviews. Implants, Invisalign, root canals and kids' dentistry. Book on WhatsApp.",
   keywords: [
     "best dental clinic in Pallikaranai",
     "budget friendly dental clinic in Pallikaranai",
