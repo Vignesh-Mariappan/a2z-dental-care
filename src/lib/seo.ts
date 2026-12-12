@@ -12,7 +12,17 @@
  *    business as spam. Ratings are visible text + links only.
  */
 import type { Metadata, Viewport } from "next";
-import { clinic, doctors, faq, hours, seo, services, socials, type Weekday } from "@/content/site";
+import {
+  anniversary,
+  clinic,
+  doctors,
+  faq,
+  hours,
+  seo,
+  services,
+  socials,
+  type Weekday,
+} from "@/content/site";
 
 /* ────────────────────────────────────────────────────────────────────────────
  * Shared constants
@@ -217,6 +227,7 @@ function dentistNode(): JsonLdNode {
     name: clinic.name,
     legalName: clinic.legalName,
     slogan: clinic.tagline,
+    ...(anniversary.openedYear !== null && { foundingDate: String(anniversary.openedYear) }),
     description: clinic.positioning,
     url: SITE_URL,
     logo: {

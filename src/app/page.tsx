@@ -1,5 +1,6 @@
 import Nav from "@/components/sections/Nav";
 import Hero from "@/components/sections/Hero";
+import Anniversary from "@/components/sections/Anniversary";
 import Stats from "@/components/sections/Stats";
 import Marquee from "@/components/sections/Marquee";
 import About from "@/components/sections/About";
@@ -28,6 +29,7 @@ export default async function HomePage() {
       <Nav />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
+        <Anniversary />
         <Stats />
         <Marquee />
         <About />

@@ -294,6 +294,7 @@ export const socials = {
 /** Section ids are the contract between Nav, page.tsx and each section's root `id`. */
 export const sectionIds = {
   hero: "home",
+  anniversary: "anniversary",
   stats: "stats",
   marquee: "highlights",
   about: "about",
@@ -365,6 +366,25 @@ export const hero = {
     },
   },
   toothPoster: "/illustrations/hero-tooth-poster.svg",
+} as const;
+
+/** Clinic milestone band, directly below the hero. Confirmed by the owner: 8 years (Dec 2026). */
+const anniversaryYears = 8;
+
+export const anniversary = {
+  id: sectionIds.anniversary,
+  /** Completed years of the clinic's run. Update each anniversary. */
+  years: anniversaryYears,
+  /**
+   * TODO: confirm with clinic: the year the clinic opened. When set, the eyebrow reads
+   * "Since {year}" and the Dentist JSON-LD gets `foundingDate`. Keep null until confirmed.
+   */
+  openedYear: null as number | null,
+  eyebrow: `Celebrating ${anniversaryYears} years`,
+  heading: `${anniversaryYears} years of caring for smiles in Pallikaranai`,
+  body: "Thank you to every patient who has trusted us with their smile. Here's to many more years of gentle, budget-friendly dental care on Velachery Main Road.",
+  signoff: "With gratitude, the A2Z Dental Care team",
+  yearsLabel: "Years",
 } as const;
 
 export const stats = {
