@@ -11,13 +11,14 @@
  */
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
-import { prefersReducedMotion } from "@/components/motion/hooks";
+import { usePrefersReducedMotion } from "@/components/motion/hooks";
 import { onIntroDone } from "@/components/motion/intro";
 
 const SIZE = 240;
 const C = SIZE / 2;
 const R = 100;
-const GAP_DEG = 7;
+/** Gap between arcs. Must leave a visible gap after the 16-unit round caps (> ~9.2°). */
+const GAP_DEG = 13;
 const DIM_OPACITY = "0.14";
 const DURATION_MS = 1800;
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
@@ -50,11 +51,13 @@ export function AnniversaryDial({ years, label, className }: AnniversaryDialProp
   const rootRef = useRef<HTMLDivElement>(null);
   const numRef = useRef<HTMLSpanElement>(null);
   const paths = arcs(years);
+  // Live value: if reduced motion is switched on later, cleanup restores the final state.
+  const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
     const root = rootRef.current;
     const num = numRef.current;
-    if (!root || !num || prefersReducedMotion() || typeof IntersectionObserver === "undefined") {
+    if (!root || !num || reduced || typeof IntersectionObserver === "undefined") {
       return;
     }
     // Already on screen at mount → leave the final state alone (no flash).
@@ -129,7 +132,7 @@ export function AnniversaryDial({ years, label, className }: AnniversaryDialProp
       animations.forEach((a) => a.cancel());
       restore();
     };
-  }, [years]);
+  }, [years, reduced]);
 
   return (
     <div
