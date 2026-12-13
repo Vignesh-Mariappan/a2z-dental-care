@@ -2,18 +2,16 @@
  * Why choose us (owner: sections-a): 6 equal-size cards (1 / 2 / 3 columns; every row is as tall
  * as the tallest card via `auto-rows-fr`). The cards hydrate individually (tilt, spotlight,
  * icon draw-in). The "Budget-friendly" card is highlighted.
- * Scroll animations added with GSAP ScrollTrigger for buttery smooth fade + slide on scroll.
+ * Scroll-in fade + slide with GSAP ScrollTrigger, loaded lazily through useGsap (not in the initial JS).
  */
 "use client";
 
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef } from "react";
+import { useGsap } from "@/components/motion/gsap";
+import { prefersReducedMotion } from "@/components/motion/hooks";
 import { whyChooseUs } from "@/content/site";
 import { SplitHeading } from "@/components/motion/SplitHeading";
 import { WhyChooseUsCard } from "./WhyChooseUsCard";
-
-gsap.registerPlugin(ScrollTrigger);
 
 /** Keyframes for the animated icons. Reduced motion is covered by the global safety net. */
 const ICON_CSS = `
@@ -34,13 +32,13 @@ const ICON_CSS = `
 export default function WhyChooseUs() {
   const gridRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!gridRef.current) return;
+  useGsap(
+    ({ gsap }) => {
+      if (!gridRef.current || prefersReducedMotion()) return;
 
-    const cards = gridRef.current.querySelectorAll("[data-wcu-card]");
-    if (cards.length === 0) return;
+      const cards = gridRef.current.querySelectorAll("[data-wcu-card]");
+      if (cards.length === 0) return;
 
-    const ctx = gsap.context(() => {
       gsap.fromTo(
         cards,
         {
@@ -61,10 +59,10 @@ export default function WhyChooseUs() {
           },
         },
       );
-    }, gridRef);
-
-    return () => ctx.revert();
-  }, []);
+    },
+    [],
+    gridRef,
+  );
 
   return (
     <section
